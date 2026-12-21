@@ -18,6 +18,6 @@ const MODE = {
   full: ['The full stocking', 'A bit of everything. About 15 minutes.'],
   hear: ['Heard it on the sleigh', 'A text message arrives. Everyone picks what it means to THEM. Then we see how differently we read it.'],
   say: ['Say it with jingle', 'One player gets a little story and a feeling. They say one sentence, and let the feeling show. Everyone else guesses what is going on.'],
-  flat: ['Robot Santa', 'One player gets a little story and really feels it inside. But they must say the sentence like a robot: flat voice, blank face. Can the rest of us tell what they feel?'],
+  flat: ['Robot Santa', 'One player gets a little story and really feels it inside. Their job: HIDE the feeling. They are not allowed to let anyone see if they are happy or upset. Flat voice, blank face. Can the rest of us still tell?'],
   fix: ['Re-gift that sentence', 'Something came out wrong. Rewrite it so it is clear AND kind.']
 };
