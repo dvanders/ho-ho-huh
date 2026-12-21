@@ -1,10 +1,10 @@
 // The TV screen. Keep to what LG's webOS 22 browser (Chromium 87) understands.
 const $ = id => document.getElementById(id);
 let s = null, last = '', end = 0, seenPhase = '', known = 0, leaving = 0, since = 0, nudged = 0, names = '';
-$('flakes').innerHTML = Array.from({ length: 26 }, (_, i) => { const z = 8 + (i * 7) % 16; return `<i class="flake" style="left:${(i * 197) % 1900}px;width:${z}px;height:${z}px;animation-duration:${9 + (i * 5) % 11}s;animation-delay:-${(i * 3) % 17}s"></i>`; }).join('');
+$('flakes').innerHTML = Array.from({ length: 26 }, (_, i) => { const z = 8 + (i * 7) % 16; return `<i class="flake" style="left:${(i * 197) % 1900}px;width:${z}px;height:${z}px;animation-duration:${9 + (i * 5) % 11}s;animation-timing-function:steps(${(9 + (i * 5) % 11) * 10});animation-delay:-${(i * 3) % 17}s"></i>`; }).join('');
 
 const qr = t => { const q = qrcode(0, 'M'); q.addData(t); q.make(); const n = q.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`; return `<svg viewBox="-3 -3 ${n + 6} ${n + 6}" shape-rendering="crispEdges"><path fill="#fff" d="M-3-3h${n + 6}v${n + 6}H-3z"/><path fill="#2b0f1c" d="${d}"/></svg>`; };
-const logo = `<svg class="logo" viewBox="0 0 980 620"><g font-family="T" text-anchor="middle" stroke="#2b0f1c" stroke-width="40" stroke-linejoin="round" paint-order="stroke"><text x="270" y="220" font-size="230" fill="#fff" transform="rotate(-8 270 220)">HO</text><text x="650" y="200" font-size="230" fill="#ffc93c" transform="rotate(5 650 200)">HO</text><text x="480" y="500" font-size="330" fill="#fff" transform="rotate(-3 480 500)">HUH?</text></g><g transform="translate(66 -14) rotate(-20 90 60) scale(1.7)"><path d="M10 74C20 18 66-6 116 28c-16-2-22 8-18 32Z" fill="#12a15a" stroke="#2b0f1c" stroke-width="7"/><rect x="0" y="62" width="110" height="24" rx="12" fill="#fff" stroke="#2b0f1c" stroke-width="7"/><circle cx="118" cy="32" r="14" fill="#fff" stroke="#2b0f1c" stroke-width="7"/></g></svg>`;
+const logo = `<img class="logo" src="pup/logo.webp" alt="Ho Ho Huh?">`;
 const fone = (q, sm) => `<div class="fone ${sm ? 'sm' : ''}"><div class="top"><span class="dot">${q.from[0]}</span>${q.from}</div><div class="msgs">${q.sent ? `<div class="bub me">${q.sent}</div>` : '<small>Today, 9:02 PM</small>'}<div class="bub them">${q.text}</div></div></div>`;
 const by = pid => s.players.find(p => p.pid === pid) || { name: 'Someone', av: 0 };
 const nm = pid => esc(by(pid).name);

@@ -178,7 +178,7 @@ function act(b) {
 
 try { if (Date.now() - fs.statSync(SAVE).mtimeMs < 6 * 3600e3) for (const p of JSON.parse(fs.readFileSync(SAVE))) { players.set(p.id, { ...p, score: 0, log: [], conns: new Set() }); nextPid = Math.max(nextPid, p.pid + 1); } } catch (e) {}
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp' };
 const PUB = path.join(__dirname, 'public');
 http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');

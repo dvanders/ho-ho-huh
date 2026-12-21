@@ -12,7 +12,8 @@ const AV = [
   ['Santa', '<circle cx="50" cy="54" r="32" fill="#ffcfa6"/><path d="M16 50c0 60 68 60 68 0-10 14-20 12-34 12S26 64 16 50Z" fill="#fff"/>' + hat('#e8213b') + eyes(38, 62, 50) + '<circle cx="50" cy="58" r="6" fill="#f0805f"/><path d="M42 74q8 8 16 0" fill="#e8213b"/>'],
   ['Tree', '<rect x="42" y="84" width="16" height="14" fill="#7a4a21"/><path d="M50 4 76 38H66l22 28H76l16 22H8l16-22H12l22-28H24Z" fill="#12a15a"/><path d="m50 0 4 8 9 1-6 6 1 9-8-4-8 4 1-9-6-6 9-1Z" fill="#ffc93c"/>' + eyes(40, 60, 56) + smile(68) + '<circle cx="26" cy="78" r="5" fill="#e8213b"/><circle cx="76" cy="78" r="5" fill="#ffc93c"/>']
 ];
-const face = (i, s = '') => `<svg class="av ${s}" viewBox="0 0 100 100" aria-hidden="true">${AV[i % AV.length][1]}</svg>`;
+// Each puppet is a strip of eight photographs, 100 wide each, shown through a 100x100 window. The TV steps through them.
+const face = (i, s = '') => `<svg class="av ${s}" viewBox="0 0 100 100" aria-hidden="true"><image class="pup" href="pup/${i % AV.length}.webp" width="800" height="100"/></svg>`;
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const MODE = {
   full: ['The full stocking', 'A bit of everything. About 20 minutes.'],

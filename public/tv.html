@@ -6,21 +6,22 @@
 :root{--ink:#2b0f1c;--cream:#fff4df;--gold:#ffc93c;--a:#d71f3c;--b:#c11432}
 html,body{width:1920px;height:1080px;overflow:hidden;background:#d71f3c;color:var(--cream);font:800 34px/1.25 N,sans-serif;cursor:default}
 body.hear{--a:#0f8a50;--b:#0b7a45}body.say{--a:#e0457b;--b:#cf3069}body.flat{--a:#1f77cf;--b:#1767ba}body.fix{--a:#7a3fc4;--b:#6b31b5}body.when{--a:#c96a14;--b:#b3560a}body.ask{--a:#7a3fc4;--b:#6b31b5}
-#bg{position:absolute;left:-240px;top:-660px;width:2400px;height:2400px;border-radius:50%;background:repeating-conic-gradient(var(--a) 0 10deg,var(--b) 10deg 20deg);animation:spin 160s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.flake{position:absolute;top:-30px;border-radius:50%;background:#fff;opacity:.75;animation:fall linear infinite}
+#bg{position:absolute;left:0;top:0;width:1920px;height:1080px;background:radial-gradient(ellipse 1300px 760px at 50% 38%,var(--a),var(--b) 70%,var(--ink) 165%)}
+#set{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.flake{position:absolute;top:-30px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px #fff;opacity:.8;animation:fall linear infinite}
 @keyframes fall{to{transform:translate(60px,1130px)}}
 h1,h2,.big,.pts,.btn,#clock{font-family:T,sans-serif;font-weight:400;line-height:1.04}
 #stage{position:absolute;left:80px;right:80px;top:110px;height:700px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #stage>*{animation:pop .45s cubic-bezier(.2,1.6,.5,1) both}#stage>:nth-child(2){animation-delay:.12s}#stage>:nth-child(3){animation-delay:.24s}#stage>:nth-child(4){animation-delay:.4s}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
-#snow{position:absolute;left:0;bottom:0;width:1920px;height:210px}
 #folk{position:absolute;left:60px;right:60px;bottom:14px;display:flex;justify-content:center}
 .p{width:212px;text-align:center;color:var(--ink);position:relative;font-size:28px}
-.p .av{width:128px;height:128px;display:block;margin:0 auto -4px}
+.p .av{width:196px;height:196px;display:block;margin:0 auto -8px;position:relative}.p:before{content:"";position:absolute;left:46px;top:168px;width:120px;height:26px;border-radius:50%;background:radial-gradient(closest-side,rgba(40,60,110,.45),rgba(40,60,110,0))}
+.pup{animation:pup 1s steps(8) infinite}.p:nth-child(2n) .pup{animation-delay:-.4s}.p:nth-child(3n) .pup{animation-delay:-.7s}.p.off .pup{animation:none}
+@keyframes pup{to{transform:translateX(-800px)}}
 .p.off{opacity:.35}.p.done .av{animation:hop .5s}.p.act .av{animation:hop .7s infinite}
 @keyframes hop{40%{transform:translateY(-34px) rotate(-6deg)}}
-.p .tick{position:absolute;left:138px;top:-14px;width:52px;height:52px;border-radius:50%;background:var(--gold);border:5px solid var(--ink);display:none}.p.done .tick{display:block}
+.p .tick{position:absolute;left:150px;top:6px;z-index:2;width:52px;height:52px;border-radius:50%;background:var(--gold);border:5px solid var(--ink);display:none}.p.done .tick{display:block}
 .p .gain{position:absolute;left:0;right:0;top:-56px;font:400 38px T;color:var(--gold);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;animation:pop .5s 1.6s both}
 .pts{font-size:26px}
 .card{background:var(--cream);color:var(--ink);border:8px solid var(--ink);border-radius:36px;box-shadow:0 14px 0 var(--ink);padding:30px 44px}
@@ -50,7 +51,7 @@ h1,h2,.big,.pts,.btn,#clock{font-family:T,sans-serif;font-weight:400;line-height
 .many{gap:14px;margin-top:18px}.many .ent{min-height:92px;padding:10px 20px;font-size:27px}.many .ent small{font-size:22px;margin-top:2px}.many~.foot{margin-top:18px;font-size:34px}
 .ent small{font-size:26px;display:block;margin-top:8px;color:#a01530}.ent.win{background:var(--gold)}
 .lob{flex-direction:row!important;justify-content:space-between!important}
-.logo{width:980px;height:620px;overflow:visible;margin-top:30px}svg.av{overflow:visible}.join{width:600px;transform:rotate(1.5deg)}.join svg{width:380px;height:380px;display:block;margin:0 auto 12px}
+.logo{width:980px;height:620px;margin:0 -20px}.join{width:600px;transform:rotate(1.5deg)}.join svg{width:380px;height:380px;display:block;margin:0 auto 12px}
 .join b{font:400 48px T;display:block}.join p{font-size:28px;overflow-wrap:anywhere}
 .btn{background:var(--gold);color:var(--ink);border:7px solid var(--ink);border-radius:60px;box-shadow:0 10px 0 var(--ink);font-size:44px;padding:16px 46px;display:inline-block}
 #clock{position:absolute;right:60px;top:46px;width:130px;height:130px;border-radius:50%;background:var(--gold);color:var(--ink);border:8px solid var(--ink);font-size:58px;display:flex;align-items:center;justify-content:center;z-index:3}
@@ -62,7 +63,7 @@ h1{font-size:110px;color:#fff;-webkit-text-stroke:22px var(--ink);paint-order:st
 .stat{display:flex;gap:30px;margin-top:36px}.stat .card{flex:1;font-size:32px}.stat .big{font-size:78px}
 </style></head><body>
 <div id="bg"></div><div id="flakes"></div>
-<svg id="snow" viewBox="0 0 1920 210" preserveAspectRatio="none"><path d="M0 60Q240 0 520 44T1060 40 1560 50 1920 30V210H0Z" fill="#fff"/><path d="M0 110Q400 60 800 104T1920 86V210H0Z" fill="#e3f1fb"/></svg>
+<img id="set" src="pup/set.webp" alt="">
 <div id="round"></div><div id="wait"></div><div id="stage"></div><div id="folk"></div><div id="msg"></div>
 <script src="qrcode.js"></script><script src="art.js"></script><script src="tv.js"></script>
 </body></html>
