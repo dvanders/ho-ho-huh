@@ -20,7 +20,8 @@ left/right = pick a game, down = sound, back twice = leave). The Mac must stay o
 | Heard it on the sleigh | A text chat appears. Say what the reply means to you. The reveal shows three clear versions: kind, just information, not happy |
 | Say it with jingle | One player says a sentence with a secret meaning; the rest guess |
 | Robot Santa | An experiment: the speaker tries to hide the feeling. If a feeling was hidden, a "one week later" rewrite follows |
-| Re-gift that sentence | Rewrite a sentence that came out wrong, then vote. An elf adds a patronizing one |
+| Re-gift that sentence | Rewrite a sentence that came out wrong (clear and direct, no dig), then vote. An elf adds a patronizing one |
+| Hold your reindeer | Someone says something you could take badly. Write a question that checks what they meant |
 | Now or later? | A tricky moment. Say it now, take ten minutes, or wait for a calm day? |
 | The full stocking | All of them |
 

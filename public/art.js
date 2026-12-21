@@ -19,6 +19,9 @@ const MODE = {
   hear: ['Heard it on the sleigh', 'A text message arrives. Everyone picks what it means to THEM. Then we see how differently we read it.'],
   say: ['Say it with jingle', 'One player gets a little story and a feeling. They say one sentence, and let the feeling show. Everyone else guesses what is going on.'],
   flat: ['Robot Santa', 'An experiment. One player gets a little story and really feels it inside. Then they try to hide the feeling: flat voice, blank face. What do the rest of us pick up?'],
-  fix: ['Re-gift that sentence', 'Something came out wrong. Rewrite it so it is clear AND kind.'],
+  fix: ['Re-gift that sentence', 'Something came out wrong. Rewrite it so it is clear and direct, with no dig and no talking down. Unhappy is allowed!'],
+  ask: ['Hold your reindeer', 'Someone says something you could take badly. Instead of snapping back, write a question that checks what they meant.'],
+  phrase: ['Our family phrase', 'Last one. Pick the question you would be happy to be asked, when someone is not sure how you meant something.'],
   when: ['Now or later?', 'A tricky moment appears. Would you say something right now, after ten minutes, or on a calm day? Then we see how differently we time things.']
 };
+const PICK = ['full', 'hear', 'say', 'flat', 'fix', 'ask', 'when']; // games the host can choose

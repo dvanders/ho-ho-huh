@@ -93,7 +93,7 @@ exports.say = [
 
 // later: what the speaker could say a week later, at a calm moment, if their story was the unhappy one
 exports.later = {
-  "You're wearing that sweater.": "I got stressed before the family photo and cared too much about outfits. Next year, could we pick photo clothes the night before?",
+  "You're wearing that sweater.": "I got stressed before the family photo and fussed about clothes. Next year, could we pick photo outfits the night before?",
   "Did you wrap this yourself?": "I felt disappointed when my gift showed through the paper early. Next year, could we use gift bags so it stays a surprise?",
   "There's more turkey.": "I worked hard on dinner and felt hurt when people filled up on chips. Could we hold the snacks next year?",
   "You remembered.": "I felt hurt when my birthday slipped by, because it means a lot to me. Could we put it on our shared calendar?",
@@ -116,9 +116,9 @@ exports.later = {
   "I thought you knew.": "I got frustrated repeating the plan. Could we put family start times on one shared calendar?",
   "Good luck with that.": "I got worried when we skipped the instructions, because I didn't want the shelf to break. Next time, could we read step one together?",
   "You're going out like that?": "I felt embarrassed walking into a nice restaurant next to muddy boots. Next time, could we agree beforehand on how dressed up to get?",
-  "That was fast.": "I got frustrated seeing wet towels left after cleaning. Could we write a quick three-step checklist for the bathroom?",
+  "That was fast.": "I got frustrated when the towels were still on the floor. When you clean the bathroom, could you hang them up too?",
   "We can talk about it later.": "I got tense when a touchy subject came up in front of everyone. Could we save big talks for after the guests leave?",
-  "You made this?": "I get nervous trying a mystery dish, because I'm picky about strong flavors. Next time, could you tell me what's in it?",
+  "You made this?": "New dishes make me nervous. I'm picky about strong flavors. Next time, could you tell me what's in it?",
   "Here we go.": "I get frazzled when the smoke alarm keeps going off. Next time, could someone open the windows before I start cooking?",
   "Take your time.": "I get hot and impatient waiting by the door in my coat. Next time, could you tell me when you're five minutes from ready?"
 };
@@ -143,6 +143,30 @@ exports.fix = [
   ["Do whatever you want, I don't care.", "I'm tired of deciding, and I want you to pick dinner.", "You pick dinner. Go on, I believe in you.", "I'm too tired to decide tonight. Could you pick dinner for us?"],
   ["You're STILL not ready?", "I'm nervous we'll be late, and I want to know when we can leave.", "Do you need help reading the clock, or just with your shoes?", "I'm anxious about being late. How many more minutes do you need?"],
   ["Thanks for nothing.", "I felt overwhelmed cleaning up alone and wanted help.", "Cleaning is a job for the whole family. Let me explain how a trash bag works.", "I felt overwhelmed cleaning up alone. Could you take out the trash for me?"]
+];
+
+// ask: [who says it to you, what they say, the snap reply, one curious question that checks instead]
+exports.ask = [
+  ["Your dad", "You're home late.", "So what? I'm an adult.", "Were you worried, or just noticing?"],
+  ["Your sister", "Nice haircut.", "What's wrong with it?", "Thanks! Do you really like it, or are you teasing?"],
+  ["Your mom", "Are you wearing that?", "What's THAT supposed to mean?", "Is it too casual for tonight, or are you just asking?"],
+  ["Your partner", "Fine.", "Fine! Be like that.", "Is that a happy fine, or a not-really fine?"],
+  ["Your brother", "Must be nice.", "Oh, here we go.", "I can't tell how you mean that. Are you annoyed with me?"],
+  ["Grandpa", "You've changed.", "And you haven't.", "In a good way? Tell me what you see."],
+  ["Your teen", "Whatever.", "Don't you 'whatever' me!", "I can't tell if you're upset or just done talking. Which is it?"],
+  ["Your aunt", "Interesting choice.", "Nobody asked you.", "Do you like it, or would you have picked something else?"],
+  ["Your cousin", "You're so quiet.", "Sorry I'm so boring.", "Are you checking I'm okay, or would you like me to join in more?"],
+  ["Your friend", "K.", "Wow. Okay then.", "Short reply! All good, or bad timing?"]
+];
+
+// phrases: candidates for the family's own check-in question, voted on at the end
+exports.phrases = [
+  "How did you mean that?",
+  "Quick check: are you upset with me?",
+  "I can't tell how you mean that. Help me out?",
+  "Friendly, neutral or grumpy?",
+  "Can you say more?",
+  "Tone check!"
 ];
 
 // when: [a moment, one idea for what to do]. Players pick: say it now, take ten minutes, or wait for a calm day.
