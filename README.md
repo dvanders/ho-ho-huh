@@ -1,0 +1,33 @@
+# Ho Ho Huh?
+
+A Christmas party game for an LG TV, 2 to 8 players, with phones as controllers. It is about how
+one sentence can mean several things.
+
+A Mac runs the game (`server.js`, no dependencies). The TV app opens the game from the Mac, and
+phones on the same Wi-Fi join by scanning the QR code.
+
+## Play
+
+    ./play.sh              # start, and open it on the TV (DEVICE=c2 for the other one)
+
+First player to join is the host and moves the game along; the TV remote works too (OK = next,
+left/right = pick a game, down = sound, back twice = leave). The Mac must stay on, plugged in, lid open.
+
+## Games
+
+| Game | What happens |
+|---|---|
+| Heard it on the sleigh | A message appears. Say what it means to you, and guess what most people picked |
+| Say it with jingle | One player says a sentence with a secret meaning; the rest guess |
+| Robot Santa | The same, with no tone at all |
+| Re-gift that sentence | Rewrite a sentence that came out wrong, then vote. An elf adds a patronizing one |
+| The full stocking | All of them |
+
+How each person tends to read messages is shown only on their own phone. On the TV, only winning
+rewrites get a name.
+
+## Change it
+
+All sentences are in `content.js`. To install on a TV in Developer Mode: `./deploy.sh`.
+
+Fonts: Titan One and Nunito (SIL Open Font License). QR codes: qrcode-generator (MIT).

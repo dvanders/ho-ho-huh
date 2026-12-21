@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Ho Ho Huh?</title>
+<style>html,body{margin:0;width:1920px;height:1080px;background:#d71f3c;color:#fff4df;font:700 48px/1.4 "LG Smart UI",Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center}</style></head>
+<body><div id="t">Loading the sleigh…</div>
+<script src="config.js"></script>
+<script>
+// Finds the game server on the Mac, then opens the game from there.
+var tries = 0;
+function url() { try { var p = JSON.parse((window.PalmSystem && PalmSystem.launchParams) || '{}'); if (/^http:\/\/[\d.]+:\d+$/.test(p.url)) localStorage.setItem('url', p.url); } catch (e) {} try { return localStorage.getItem('url') || window.GAME_URL; } catch (e) { return window.GAME_URL; } }
+function go() {
+  var u = url(), x = new XMLHttpRequest(); x.open('GET', u + '/ping'); x.timeout = 3000;
+  x.onload = function () { if (x.responseText === 'ho ho huh') location.href = u + '/tv'; else again(); };
+  x.onerror = x.ontimeout = again; x.send();
+}
+function again() { if (++tries > 1) document.getElementById('t').innerHTML = 'The game isn\'t running yet.<br>On the Mac, run <b>play.sh</b>. This screen will carry on by itself.'; setTimeout(go, 2000); }
+document.addEventListener('webOSRelaunch', go);
+document.addEventListener('keydown', function (e) { if (e.keyCode === 461) { if (window.PalmSystem && PalmSystem.platformBack) PalmSystem.platformBack(); else window.close(); } });
+go();
+</script></body></html>

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Start the game on this Mac and open it on the TV. Ctrl-C to stop.
+#   ./play.sh             default TV (c5)
+#   DEVICE=c2 ./play.sh   the other TV
+#   ./play.sh --no-tv     just the server
+. "$(dirname "$0")/common.sh"
+if [ "$1" != "--no-tv" ]; then
+  # installs (or updates) the app, then opens it; the game still starts if the TV is off
+  if sh ./deploy.sh >/dev/null 2>&1; then ( sleep 1; ares-launch -d "$DEVICE" com.dvanders.hohohuh -p "{\"url\":\"$URL\"}" >/dev/null ) &
+  else echo "Couldn't reach the TV ($DEVICE). Turn it on and run this again, or open the Ho Ho Huh? app on it."; fi
+fi
+# caffeinate keeps the Mac awake while the game runs
+exec caffeinate -i node server.js
