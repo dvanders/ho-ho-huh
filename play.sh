@@ -1,7 +1,7 @@
 #!/bin/sh
 # Start the game on this Mac and open it on the TV. Ctrl-C to stop.
-#   ./play.sh             default TV (c2)
-#   DEVICE=c5 ./play.sh   the other TV
+#   ./play.sh               the default TV (see common.sh)
+#   DEVICE=name ./play.sh   a TV registered with ares-setup-device under that name
 #   ./play.sh --no-tv     just the server
 . "$(dirname "$0")/common.sh"
 if [ "$1" != "--no-tv" ]; then
