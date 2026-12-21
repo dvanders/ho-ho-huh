@@ -111,7 +111,7 @@ const DECK = [[79, 1.5], [77, .5], [76, 1], [74, 1], [72, 1], [74, 1], [76, 1], 
 let song = null;
 function music(m) { // a music box: the melody, with a soft low note on each long beat
   if (m === song) return; song = m; clearTimeout(tune); if (!m) return;
-  const loop = i => { const [n, b] = m[i]; if (!document.hidden) { note(hz(n), 0, .9, .03 * duck); if (b >= 1) note(hz(n - 24), 0, 1.2, .02 * duck); } tune = setTimeout(() => loop((i + 1) % m.length), b * 380 + (i === m.length - 1 ? 6000 : 0)); }; loop(0);
+  const loop = i => { const [n, b] = m[i]; if (!document.hidden) { note(hz(n), 0, .9, .07 * duck); if (b >= 1) note(hz(n - 24), 0, 1.2, .05 * duck); } tune = setTimeout(() => loop((i + 1) % m.length), b * 300 + (i === m.length - 1 ? 2500 : 0)); }; loop(0);
 }
 
 const send = o => fetch('/do', { method: 'POST', body: JSON.stringify({ tv: true, ...o }) }).catch(() => {});
