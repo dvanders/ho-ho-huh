@@ -202,3 +202,9 @@ Object.assign(exports.later, M.later);
 // stories.js holds the full stories for every acting sentence
 const S = require('./stories.js');
 exports.say = exports.say.map(x => [x[0], x[1], S[x[0]] || x[2]]);
+
+// context.js adds the situation to each rewriting and checking line, as a fifth item
+const X = require('./context.js');
+exports.fix = exports.fix.map(x => [...x, X.fix[x[0]] || '']);
+exports.ask = exports.ask.map(x => [...x, X.ask[x[1]] || '']);
+exports.hear = exports.hear.map(x => x[1] ? x : [x[0], X.sent[x[2]] || null, ...x.slice(2)]);

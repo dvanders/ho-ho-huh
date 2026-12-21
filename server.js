@@ -53,9 +53,9 @@ function nextRound() {
   }
   const x = mode === 'phrase' ? null : draw(mode === 'flat' ? 'say' : mode);
   if (mode === 'hear') G.q = { from: x[0], sent: x[1], text: x[2], raw: x[3], ord: shuffle([0, 1, 2, 3]), good: x[4] };
-  else if (mode === 'fix') G.q = { text: x[0], mean: x[1], talk: x[2], good: x[3] };
+  else if (mode === 'fix') G.q = { text: x[0], mean: x[1], talk: x[2], good: x[3], scene: x[4] };
   else if (mode === 'when') G.q = { text: x[0], raw: WHEN, ord: [0, 1, 2], good: x[1] };
-  else if (mode === 'ask') G.q = { ask: true, from: x[0], text: x[1], mean: x[2], talk: null, good: x[3] };
+  else if (mode === 'ask') G.q = { ask: true, from: x[0], text: x[1], mean: x[2], talk: null, good: x[3], scene: x[4] };
   else if (mode === 'phrase') G.q = { text: '', raw: C.phrases, ord: shuffle(C.phrases.map((_, i) => i)) };
   else {
     G.q = { text: x[0], raw: x[1], scenes: x[2], ord: shuffle([0, 1, 2]), m: Math.floor(Math.random() * 3) };
@@ -123,7 +123,7 @@ function view(p) { // what one screen may see; p is undefined for the TV
   if (G.phase === 'intro') return v;
   const q = G.q, shown = G.phase === 'reveal';
   v.q = { from: q.from, sent: q.sent, text: q.text };
-  if (fixy()) { v.q.mean = q.mean; v.q.later = q.later; v.q.who = q.who; v.q.ask = q.ask; v.q.elf = !!q.talk; } else if (G.phase !== 'act') v.q.opts = q.ord.map(k => ({ k, t: q.raw[k] }));
+  if (fixy()) { v.q.mean = q.mean; v.q.later = q.later; v.q.who = q.who; v.q.ask = q.ask; v.q.elf = !!q.talk; v.q.scene = q.scene; } else if (G.phase !== 'act') v.q.opts = q.ord.map(k => ({ k, t: q.raw[k] }));
   if (p && p.pid === G.actor) { v.secret = q.raw[q.m]; v.scene = q.scenes[q.m]; }
   if (G.phase === 'vote') v.entries = G.entries.map((e, i) => ({ i, text: e.text, mine: !!p && e.pid === p.pid }));
   if (shown) {
