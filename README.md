@@ -17,10 +17,11 @@ left/right = pick a game, down = sound, back twice = leave). The Mac must stay o
 
 | Game | What happens |
 |---|---|
-| Heard it on the sleigh | A message appears. Say what it means to you, and guess what most people picked |
+| Heard it on the sleigh | A text chat appears. Say what the reply means to you. The reveal shows three clear versions: kind, just information, not happy |
 | Say it with jingle | One player says a sentence with a secret meaning; the rest guess |
-| Robot Santa | The same, with no tone at all |
+| Robot Santa | An experiment: the speaker tries to hide the feeling. If a feeling was hidden, a "one week later" rewrite follows |
 | Re-gift that sentence | Rewrite a sentence that came out wrong, then vote. An elf adds a patronizing one |
+| Now or later? | A tricky moment. Say it now, take ten minutes, or wait for a calm day? |
 | The full stocking | All of them |
 
 How each person tends to read messages is shown only on their own phone. There are no points and no winner. On the TV, only the
@@ -28,7 +29,8 @@ best-liked rewrites get a name.
 
 ## Change it
 
-All sentences are in `content.js`. To install on a TV in Developer Mode: `./deploy.sh`.
+All sentences are in `content.js`. They were reviewed once by a second model (Gemini) for digs, vague asks and
+talking down; about half of the everyday items started as its drafts and were edited by hand. To install on a TV in Developer Mode: `./deploy.sh`.
 
 Fonts: Titan One and Nunito (SIL Open Font License). QR codes: qrcode-generator (MIT).
 

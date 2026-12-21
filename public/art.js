@@ -15,9 +15,10 @@ const AV = [
 const face = (i, s = '') => `<svg class="av ${s}" viewBox="0 0 100 100" aria-hidden="true">${AV[i % AV.length][1]}</svg>`;
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const MODE = {
-  full: ['The full stocking', 'A bit of everything. About 15 minutes.'],
+  full: ['The full stocking', 'A bit of everything. About 20 minutes.'],
   hear: ['Heard it on the sleigh', 'A text message arrives. Everyone picks what it means to THEM. Then we see how differently we read it.'],
   say: ['Say it with jingle', 'One player gets a little story and a feeling. They say one sentence, and let the feeling show. Everyone else guesses what is going on.'],
   flat: ['Robot Santa', 'An experiment. One player gets a little story and really feels it inside. Then they try to hide the feeling: flat voice, blank face. What do the rest of us pick up?'],
-  fix: ['Re-gift that sentence', 'Something came out wrong. Rewrite it so it is clear AND kind.']
+  fix: ['Re-gift that sentence', 'Something came out wrong. Rewrite it so it is clear AND kind.'],
+  when: ['Now or later?', 'A tricky moment appears. Would you say something right now, after ten minutes, or on a calm day? Then we see how differently we time things.']
 };

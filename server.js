@@ -3,7 +3,8 @@ const { execFile } = require('child_process');
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
 const C = require('./content.js');
 const PORT = +process.env.PORT || 8412, TTS = +process.env.TTS_PORT || PORT + 1, FAST = +process.env.FAST || 1; // FAST divides timers, for tests
-const MAX = 8, MODES = ['full', 'hear', 'say', 'flat', 'fix'];
+const MAX = 8, MODES = ['full', 'hear', 'say', 'flat', 'fix', 'when'];
+const WHEN = ['Say it right now', 'Take ten minutes first', 'Wait for a calm day'];
 const lanIP = () => {
   const all = Object.entries(os.networkInterfaces()).flatMap(([n, a]) => a.filter(x => x.family === 'IPv4' && !x.internal).map(x => ({ n, ip: x.address })));
   return (all.find(x => x.n === 'en0') || all.find(x => /^(en|eth|wl)/.test(x.n)) || all[0] || { ip: '127.0.0.1' }).ip;
@@ -34,8 +35,8 @@ function start() {
   if (live().length < 2) return;
   const n = Math.max(4, live().length);
   let plan;
-  if (choice === 'full') { plan = ['hear', 'hear']; for (let i = 0; i < n; i++) plan.push(i % 2 ? 'flat' : 'say'); plan.push('fix', 'fix'); }
-  else plan = Array(choice === 'say' || choice === 'flat' ? n : choice === 'fix' ? 3 : 5).fill(choice);
+  if (choice === 'full') { plan = ['hear', 'hear']; for (let i = 0; i < n; i++) plan.push(i % 2 ? 'flat' : 'say'); plan.push('when', 'fix', 'fix'); }
+  else plan = Array(choice === 'say' || choice === 'flat' ? n : choice === 'fix' ? 3 : choice === 'when' ? 4 : 5).fill(choice);
   for (const p of list()) { p.score = 0; p.log = []; }
   G = { plan, ri: -1, seen: {}, turns: shuffle(live().map(p => p.pid)), stat: { say: [0, 0], flat: [0, 0], hear: [0, 0], sure: 0 } };
   nextRound();
@@ -51,6 +52,7 @@ function nextRound() {
   const x = draw(mode === 'flat' ? 'say' : mode);
   if (mode === 'hear') G.q = { from: x[0], sent: x[1], text: x[2], raw: x[3], ord: shuffle([0, 1, 2, 3]), good: x[4] };
   else if (mode === 'fix') G.q = { text: x[0], mean: x[1], talk: x[2], good: x[3] };
+  else if (mode === 'when') G.q = { text: x[0], raw: WHEN, ord: [0, 1, 2], good: x[1] };
   else {
     G.q = { text: x[0], raw: x[1], scenes: x[2], ord: shuffle([0, 1, 2]), m: Math.floor(Math.random() * 3) };
     for (let i = 0; i < 2 && !G.actor; i++) {
@@ -61,7 +63,7 @@ function nextRound() {
   if (!G.seen[mode]) { G.seen[mode] = 1; G.phase = 'intro'; setTimer(16, begin); } else begin();
 }
 function begin() {
-  if (G.mode === 'hear') { G.phase = 'answer'; setTimer(0); }
+  if (G.mode === 'hear' || G.mode === 'when') { G.phase = 'answer'; setTimer(0); }
   else if (G.mode === 'fix') { G.phase = 'write'; setTimer(0); }
   else { G.phase = 'act'; setTimer(0); }
 }
@@ -86,6 +88,8 @@ function reveal() {
     r.kinds = n.filter(Boolean).length; r.top = top ? n.map((c, k) => c === top ? k : -1).filter(k => k >= 0) : [];
     if (a.length > 1) { G.stat.hear[1]++; if (r.kinds === 1) G.stat.hear[0]++; }
     for (const [pid, x] of a) { if (r.top.includes(x.most)) give(pid, 100); const p = byPid(pid); if (p) p.log.push({ t: 'hear', k: x.me }); }
+  } else if (G.mode === 'when') {
+    r.kinds = new Set(a.map(x => x[1].me)).size;
   } else if (G.mode === 'fix') {
     for (const [, v] of a) { if (G.entries[v.best]) G.entries[v.best].best++; if (G.entries[v.down]) G.entries[v.down].down++; }
     for (const e of G.entries) if (e.pid) give(e.pid, 100 * e.best);
@@ -156,7 +160,7 @@ function act(b) {
   if (p && b.ri === G.ri) {
     if (b.a === 'said' && G.phase === 'act' && p.pid === G.actor) { G.phase = 'answer'; setTimer(0); }
     if (b.a === 'answer' && G.phase === 'answer' && p.pid !== G.actor && int(b.me, G.q.raw.length)) {
-      if (G.mode === 'hear' || int(b.sure, 3)) G.ans.set(p.pid, { me: b.me, most: b.most, sure: b.sure });
+      if (G.mode === 'hear' || G.mode === 'when' || int(b.sure, 3)) G.ans.set(p.pid, { me: b.me, most: b.most, sure: b.sure });
     }
     if (b.a === 'write' && G.phase === 'write') { const t = clean(b.text, 90); if (t) G.ans.set(p.pid, t); }
     if (b.a === 'vote' && G.phase === 'vote' && int(b.best, G.entries.length) && G.entries[b.best].pid !== p.pid) G.ans.set(p.pid, { best: b.best, down: int(b.down, G.entries.length) && b.down !== b.best ? b.down : -1 });
