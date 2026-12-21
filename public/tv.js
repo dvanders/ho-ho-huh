@@ -58,7 +58,7 @@ function draw() {
   const joined = s.players.map(p => p.name).join(); if (s.phase === 'lobby' && joined !== names && s.players.length) { const p = s.players[s.players.length - 1]; if (joined.length > names.length) speak(p.name + ' is in!' + (s.players.length === 1 ? ' ' + p.name + ', you are the host. You pick the game, and you press Next.' : '')); } names = joined;
   const key = s.phase + s.ri; if (key !== seenPhase) { sound(s.phase); seenPhase = key; since = nudged = Date.now(); const t = script(); if (t) setTimeout(() => { if (seenPhase === key) speak(t); }, 700); }
   const d = s.players.filter(p => p.done || s.phase === 'lobby').length; if (d > known) ding(); known = d;
-  music(s.phase === 'lobby' ? DECK : ['answer', 'write', 'vote'].includes(s.phase) ? JINGLE : null);
+  music(s.phase === 'lobby' ? DECK : null); // quiet while people think
 }
 const waiting = () => s.players.filter(p => !p.done && !(s.phase === 'answer' && p.pid === s.actor));
 // A gentle spoken reminder if people are still thinking after a while. Nothing moves on by itself.
@@ -100,7 +100,7 @@ const DECK = [[79, 1.5], [77, .5], [76, 1], [74, 1], [72, 1], [74, 1], [76, 1], 
 let song = null;
 function music(m) { // a music box: the melody, with a soft low note on each long beat
   if (m === song) return; song = m; clearTimeout(tune); if (!m) return;
-  const loop = i => { const [n, b] = m[i]; if (!document.hidden) { note(hz(n), 0, .9, .07 * duck); if (b >= 1) note(hz(n - 24), 0, 1.2, .05 * duck); } tune = setTimeout(() => loop((i + 1) % m.length), b * 300 + (i === m.length - 1 ? 1200 : 0)); }; loop(0);
+  const loop = i => { const [n, b] = m[i]; if (!document.hidden) { note(hz(n), 0, .9, .03 * duck); if (b >= 1) note(hz(n - 24), 0, 1.2, .02 * duck); } tune = setTimeout(() => loop((i + 1) % m.length), b * 380 + (i === m.length - 1 ? 6000 : 0)); }; loop(0);
 }
 
 const send = o => fetch('/do', { method: 'POST', body: JSON.stringify({ tv: true, ...o }) }).catch(() => {});
