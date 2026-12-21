@@ -1,4 +1,5 @@
 // Ho Ho Huh? game server. No dependencies: node server.js
+const { execFile } = require('child_process');
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
 const C = require('./content.js');
 const PORT = +process.env.PORT || 8412, FAST = +process.env.FAST || 1; // FAST divides timers, for tests
@@ -50,14 +51,15 @@ function nextRound() {
       if (k < 0) G.turns = shuffle(live().map(p => p.pid)); else G.actor = G.turns.splice(k, 1)[0];
     }
   }
-  if (!G.seen[mode]) { G.seen[mode] = 1; G.phase = 'intro'; setTimer(12, begin); } else begin();
+  if (!G.seen[mode]) { G.seen[mode] = 1; G.phase = 'intro'; setTimer(16, begin); } else begin();
 }
 function begin() {
-  if (G.mode === 'hear') { G.phase = 'answer'; setTimer(60, reveal); }
-  else if (G.mode === 'fix') { G.phase = 'write'; setTimer(120, toVote); }
+  if (G.mode === 'hear') { G.phase = 'answer'; setTimer(0); }
+  else if (G.mode === 'fix') { G.phase = 'write'; setTimer(0); }
   else { G.phase = 'act'; setTimer(0); }
 }
-const expected = () => live().filter(p => !(G.phase === 'answer' && p.pid === G.actor));
+// everyone in the game must answer, even if their phone dozed off; the host can skip
+const expected = () => list().filter(p => !(G.phase === 'answer' && p.pid === G.actor));
 function maybeDone() {
   if (!['answer', 'write', 'vote'].includes(G.phase)) return;
   const e = expected(); if (!e.length || !e.every(p => G.ans.has(p.pid))) return;
@@ -67,7 +69,7 @@ function toVote() {
   G.entries = shuffle([...[...G.ans].map(([pid, text]) => ({ pid, text })), { pid: 0, text: G.q.talk }]).map(e => ({ ...e, best: 0, down: 0 }));
   G.ans = new Map();
   if (G.entries.length < 2) return reveal();
-  G.phase = 'vote'; setTimer(75, reveal);
+  G.phase = 'vote'; setTimer(0);
 }
 function give(pid, n) { const p = byPid(pid); if (p && n) { p.score += n; G.res.gain[pid] = (G.res.gain[pid] || 0) + n; } }
 function reveal() {
@@ -145,7 +147,7 @@ function act(b) {
     if (b.a === 'lobby') { setTimer(0); G = { phase: 'lobby' }; }
   }
   if (p && b.ri === G.ri) {
-    if (b.a === 'said' && G.phase === 'act' && p.pid === G.actor) { G.phase = 'answer'; setTimer(45, reveal); }
+    if (b.a === 'said' && G.phase === 'act' && p.pid === G.actor) { G.phase = 'answer'; setTimer(0); }
     if (b.a === 'answer' && G.phase === 'answer' && p.pid !== G.actor && int(b.me, G.q.raw.length)) {
       if (G.mode === 'hear' ? int(b.most, 4) : int(b.sure, 3)) G.ans.set(p.pid, { me: b.me, most: b.most, sure: b.sure });
     }
@@ -161,6 +163,14 @@ const PUB = path.join(__dirname, 'public');
 http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
   if (u.pathname === '/ping') { res.writeHead(200, { 'Access-Control-Allow-Origin': '*' }); return res.end('ho ho huh'); }
+  if (u.pathname === '/say') { // the host voice: macOS 'say', cached per sentence
+    const t = clean(u.searchParams.get('t'), 500); if (!t) { res.writeHead(404); return res.end(); }
+    const f = path.join(os.tmpdir(), 'hohohuh-' + crypto.createHash('sha1').update((process.env.VOICE || '') + t).digest('hex'));
+    const out = () => fs.readFile(f + '.m4a', (e, d) => { if (e) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'Content-Type': 'audio/mp4', 'Cache-Control': 'max-age=3600' }); res.end(d); });
+    if (fs.existsSync(f + '.m4a')) return out();
+    fs.writeFileSync(f + '.txt', t);
+    return execFile('say', [...(process.env.VOICE ? ['-v', process.env.VOICE] : []), '-r', '185', '-f', f + '.txt', '-o', f + '.m4a', '--file-format=m4af', '--data-format=aac'], out);
+  }
   if (u.pathname === '/events') {
     const p = players.get(u.searchParams.get('id')), tv = u.searchParams.get('tv');
     if (!p && !tv) { res.writeHead(204); return res.end(); } // 204 stops EventSource retrying

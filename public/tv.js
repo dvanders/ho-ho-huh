@@ -1,6 +1,6 @@
 // The TV screen. Keep to what LG's webOS 22 browser (Chromium 87) understands.
 const $ = id => document.getElementById(id);
-let s = null, last = '', end = 0, seenPhase = '', known = 0, leaving = 0;
+let s = null, last = '', end = 0, seenPhase = '', known = 0, leaving = 0, since = 0, nudged = 0, names = '';
 $('flakes').innerHTML = Array.from({ length: 26 }, (_, i) => { const z = 8 + (i * 7) % 16; return `<i class="flake" style="left:${(i * 197) % 1900}px;width:${z}px;height:${z}px;animation-duration:${9 + (i * 5) % 11}s;animation-delay:-${(i * 3) % 17}s"></i>`; }).join('');
 
 const qr = t => { const q = qrcode(0, 'M'); q.addData(t); q.make(); const n = q.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`; return `<svg viewBox="-3 -3 ${n + 6} ${n + 6}" shape-rendering="crispEdges"><path fill="#fff" d="M-3-3h${n + 6}v${n + 6}H-3z"/><path fill="#2b0f1c" d="${d}"/></svg>`; };
@@ -17,10 +17,10 @@ function stage() {
     <div class="card join"><b>Grab your phone!</b>${qr(s.url)}<p>Scan me, or open<br>${esc(s.url.replace('http://', ''))}</p></div>`;
   }
   if (s.phase === 'intro') return `<h1>${MODE[s.mode][0]}</h1><div class="card" style="font-size:52px;max-width:1300px;margin-top:50px">${MODE[s.mode][1]}</div>`;
-  if (s.phase === 'act') return `<div class="ctx">All eyes on <b style="color:var(--gold)">${nm(s.actor)}</b>!</div><div class="shout">“${q.text}”</div><p class="sub">${s.mode === 'say' ? 'They have a secret meaning. Listen to HOW they say it.' : 'They have a secret meaning, and must hide it. Beep boop.'}</p>`;
-  if (s.phase === 'answer') return `${q.ctx ? `<div class="ctx">${q.ctx}</div>` : `<div class="ctx">${nm(s.actor)} ${s.mode === 'flat' ? 'beeped' : 'said'}:</div>`}<div class="shout">“${q.text}”</div><p class="sub">${s.mode === 'hear' ? 'What does it mean to YOU? Answer on your phone.' : 'What did ' + nm(s.actor) + ' mean? Answer on your phone.'}</p>`;
-  if (s.phase === 'write') return `<div class="ctx">Oops. This came out:</div><div class="shout">“${q.text}”</div><div class="card" style="margin-top:80px;font-size:44px">What you really mean: ${q.mean}</div><p class="foot">Rewrite it on your phone. Clear AND kind!</p>`;
-  if (s.phase === 'vote') return `<h2>Which one would you like to hear?</h2><p style="font-size:34px;margin-top:10px">It should mean: ${q.mean}</p><div class="ents">${s.entries.map(e => `<div class="card ent">${esc(e.text)}</div>`).join('')}</div>`;
+  if (s.phase === 'act') return `<div class="ctx">All eyes on <b style="color:var(--gold)">${nm(s.actor)}</b>!</div><div class="shout">“${q.text}”</div><p class="sub">${nm(s.actor)}: look at your phone, then say this out loud${s.mode === 'say' ? ', with feeling!' : ', like a robot!'}<br>Everyone else: just listen. You will guess what ${nm(s.actor)} meant.</p>`;
+  if (s.phase === 'answer') return `${q.ctx ? `<div class="ctx">${q.ctx}</div>` : `<div class="ctx">${nm(s.actor)} ${s.mode === 'flat' ? 'beeped' : 'said'}:</div>`}<div class="shout">“${q.text}”</div><p class="sub">${s.mode === 'hear' ? 'Everyone: what does it mean to YOU? Answer on your phone.' : 'Everyone except ' + nm(s.actor) + ': what did ' + nm(s.actor) + ' mean? Answer on your phone.'}</p>`;
+  if (s.phase === 'write') return `<div class="ctx">Oops. This came out:</div><div class="shout">“${q.text}”</div><div class="card" style="margin-top:80px;font-size:44px">What you really mean: ${q.mean}</div><p class="foot">Everyone: rewrite it on your phone. Clear AND kind!</p>`;
+  if (s.phase === 'vote') return `<h2>Everyone: which one would you like to hear?</h2><p style="font-size:34px;margin-top:10px">It should mean: ${q.mean}</p><div class="ents">${s.entries.map(e => `<div class="card ent">${esc(e.text)}</div>`).join('')}</div>`;
   if (s.phase === 'reveal' && s.mode === 'fix') {
     const w = s.entries.filter(e => e.win), who = w.map(e => e.elf ? 'a cheeky elf' : nm(e.by));
     return `<h2>${w.length ? 'Best wrapped: ' + list(who) + '!' : 'Nobody voted!'}</h2><div class="ents">${s.entries.map(e => `<div class="card ent ${e.win ? 'win' : ''}">${esc(e.text)}${e.elf ? '<small style="color:#0b7a45">The elf wrote this one!</small>' : ''}${e.best && !e.win ? `<small style="color:#2b0f1c">${e.best} ${e.best > 1 ? 'votes' : 'vote'}</small>` : ''}${e.down ? `<small>${e.down} ${e.down > 1 ? 'people' : 'person'} felt talked down to</small>` : ''}</div>`).join('')}</div>
@@ -47,11 +47,39 @@ function draw() {
   $('round').textContent = s.total && s.phase !== 'end' ? `Round ${s.ri + 1} of ${s.total}` : '';
   const f = s.players.map(p => `<div class="p ${p.on ? '' : 'off'} ${p.done && ['answer', 'write', 'vote'].includes(s.phase) ? 'done' : ''} ${s.phase === 'act' && p.pid === s.actor ? 'act' : ''}">${p.gain ? `<div class="gain">+${p.gain}</div>` : ''}<div class="tick"><svg viewBox="0 0 40 40"><path d="M9 21l8 8 15-17" fill="none" stroke="#2b0f1c" stroke-width="6"/></svg></div>${face(p.av)}${esc(p.name)}${s.phase === 'lobby' ? '' : `<div class="pts">${p.score}</div>`}</div>`).join('');
   if ($('folk').h !== f) { $('folk').innerHTML = $('folk').h = f; }
-  const key = s.phase + s.ri; if (key !== seenPhase) { sound(s.phase); seenPhase = key; }
+  const hostName = esc(by(s.host).name), w = waiting();
+  $('wait').innerHTML = '<span>' + (s.phase === 'lobby' ? (s.players.length ? 'Host: ' + hostName + '. ' + hostName + ' picks a game and presses Start.' : 'The first person to join is the host.')
+    : s.phase === 'act' ? 'Waiting for ' + nm(s.actor) + ' to say it'
+    : ['answer', 'write', 'vote'].includes(s.phase) ? 'Waiting for: ' + list(w.map(p => esc(p.name)))
+    : s.phase === 'intro' ? 'Get ready…' : s.phase === 'end' ? hostName + ' (host): press Back to the start' : hostName + ' (host): press Next on your phone when everyone is ready') + '</span>';
+  const joined = s.players.map(p => p.name).join(); if (s.phase === 'lobby' && joined !== names && s.players.length) { const p = s.players[s.players.length - 1]; if (joined.length > names.length) speak(p.name + ' is in!' + (s.players.length === 1 ? ' ' + p.name + ', you are the host. You pick the game, and you press Next.' : '')); } names = joined;
+  const key = s.phase + s.ri; if (key !== seenPhase) { sound(s.phase); seenPhase = key; since = nudged = Date.now(); const t = script(); if (t) setTimeout(() => { if (seenPhase === key) speak(t); }, 700); }
   const d = s.players.filter(p => p.done || s.phase === 'lobby').length; if (d > known) ding(); known = d;
-  music(s.phase === 'lobby');
+  music(s.phase === 'lobby' ? DECK : ['answer', 'write', 'vote'].includes(s.phase) ? JINGLE : null);
 }
-setInterval(() => { const c = $('clock'), on = s && s.left !== null && s.phase !== 'intro'; c.hidden = !on; c.style.display = on ? 'flex' : 'none'; if (on) { const n = Math.max(0, Math.ceil((end - Date.now()) / 1000)); if (c.textContent !== '' + n) { c.textContent = n; if (n <= 5 && n > 0) note(880, 0, .08, .1); } c.className = n <= 10 ? 'low' : ''; } }, 200);
+const waiting = () => s.players.filter(p => !p.done && !(s.phase === 'answer' && p.pid === s.actor));
+// A gentle spoken reminder if people are still thinking after a while. Nothing moves on by itself.
+setInterval(() => { if (!s || !['answer', 'write', 'vote'].includes(s.phase) || Date.now() - nudged < 50000) return; const w = waiting(); nudged = Date.now(); if (w.length && w.length < s.players.length) speak('No rush. Still waiting for ' + list(w.map(p => p.name)) + '.'); }, 2000);
+// What the host voice says on each screen
+function script() {
+  const q = s.q, r = s.res, a = s.actor && by(s.actor).name, host = by(s.host).name, T = t => String(t).replace(/[“”"]/g, '');
+  if (s.phase === 'intro') return MODE[s.mode][0] + '. ' + MODE[s.mode][1];
+  if (s.phase === 'act') return a + ", it's your turn. Look at your phone. It shows a secret meaning. Then say the sentence on the screen out loud" + (s.mode === 'say' ? ', so that we can tell what you mean.' : ', like a robot, with no feeling at all.') + ' Everyone else, listen to ' + a + '.';
+  if (s.phase === 'answer') return s.mode === 'hear' ? q.ctx + ' ' + T(q.text) + ' What does that mean to you? Everyone, answer on your phone. Take your time.' : 'Now, everyone except ' + a + ': what did ' + a + ' mean? Answer on your phone.';
+  if (s.phase === 'write') return 'Oops. This came out: ' + T(q.text) + ' But what you really mean is: ' + q.mean + ' Everyone, rewrite it on your phone, so it is clear, and kind. Take your time.';
+  if (s.phase === 'vote') return 'Here they are. One was written by a cheeky elf. Everyone, read them, then vote on your phone for the one you would like to hear.';
+  if (s.phase === 'end') { const t = Math.max(0, ...s.players.map(p => p.score)), w = s.players.filter(p => p.score === t).map(p => p.name); return list(w) + (w.length > 1 ? ' win!' : ' wins!') + ' And the magic words for the holidays are: how did you mean that?'; }
+  if (s.phase !== 'reveal') return '';
+  let t;
+  if (s.mode === 'hear') t = r.kinds > 1 ? 'Same words, ' + r.kinds + ' different messages. A clearer way to say it: ' + T(r.good) : r.kinds ? 'Everyone heard the same thing. A Christmas miracle!' : '';
+  else if (s.mode === 'fix') { const w = s.entries.filter(e => e.win).map(e => e.elf ? 'a cheeky elf' : by(e.by).name); t = (w.length ? 'Best wrapped: ' + list(w) + '. ' : '') + 'Another way to say it: ' + T(r.good); }
+  else { const un = s.picks.filter(p => p.sure === 2 && p.k !== r.m).map(p => by(p.pid).name); t = a + ' meant: ' + q.opts.find(o => o.k === r.m).t + ' ' + r.ok + ' of ' + r.n + ' got it.' + (un.length ? ' ' + list(un) + (un.length > 1 ? ' were' : ' was') + ' certain!' : ''); }
+  return t + ' ' + host + ', press Next when everyone is ready.';
+}
+// The voice comes from the Mac (see /say in server.js); music gets quieter while it talks
+const voice = new Audio(); let duck = 1;
+voice.onplay = () => { duck = .35; }; voice.onended = voice.onpause = voice.onerror = () => { duck = 1; };
+function speak(t) { if (mute || !t) return; voice.src = '/say?t=' + encodeURIComponent(t); const p = voice.play(); if (p) p.catch(() => {}); }
 
 // Sound: little synthesised bells. "Deck the Halls" is in the public domain.
 let ac = null, mute = false, tune = null;
@@ -63,10 +91,12 @@ function note(f, at, len, vol) {
 }
 const hz = n => 440 * Math.pow(2, (n - 69) / 12), ding = () => { note(hz(84), 0, .4, .12); note(hz(88), .08, .5, .12); };
 function sound(p) { const m = { intro: [72, 76, 79, 84], act: [67, 72], answer: [76, 79], write: [76, 79], vote: [76, 79], reveal: [72, 71, 72, 74, 76], end: [72, 72, 79, 76, 79, 84] }[p]; if (m) m.forEach((n, i) => note(hz(n), i * .13, .6, .14)); }
+const JINGLE = [[76, 1], [76, 1], [76, 2], [76, 1], [76, 1], [76, 2], [76, 1], [79, 1], [72, 1.5], [74, .5], [76, 4], [77, 1], [77, 1], [77, 1.5], [77, .5], [77, 1], [76, 1], [76, 1], [76, .5], [76, .5], [76, 1], [74, 1], [74, 1], [76, 1], [74, 2], [79, 2]];
 const DECK = [[79, 1.5], [77, .5], [76, 1], [74, 1], [72, 1], [74, 1], [76, 1], [72, 1], [74, .5], [76, .5], [77, .5], [74, .5], [76, 1.5], [74, .5], [72, 1], [71, 1], [72, 2]];
-function music(on) {
-  if (!on) { clearTimeout(tune); tune = null; return; } if (tune) return;
-  const loop = i => { const [n, b] = DECK[i]; if (!document.hidden) note(hz(n), 0, .7, .05); tune = setTimeout(() => loop((i + 1) % DECK.length), b * 330 + (i === DECK.length - 1 ? 1500 : 0)); }; loop(0);
+let song = null;
+function music(m) { // a music box: the melody, with a soft low note on each long beat
+  if (m === song) return; song = m; clearTimeout(tune); if (!m) return;
+  const loop = i => { const [n, b] = m[i]; if (!document.hidden) { note(hz(n), 0, .9, .07 * duck); if (b >= 1) note(hz(n - 24), 0, 1.2, .05 * duck); } tune = setTimeout(() => loop((i + 1) % m.length), b * 300 + (i === m.length - 1 ? 1200 : 0)); }; loop(0);
 }
 
 const send = o => fetch('/do', { method: 'POST', body: JSON.stringify({ tv: true, ...o }) }).catch(() => {});
@@ -75,7 +105,7 @@ addEventListener('keydown', e => {
   if (!s) return; const k = e.keyCode, m = Object.keys(MODE);
   if (k === 13 && !e.repeat) send({ a: s.phase === 'lobby' ? 'start' : 'next', ph: s.phase, ri: s.ri });
   else if ((k === 37 || k === 39) && s.phase === 'lobby') send({ a: 'choice', v: m[(m.indexOf(s.choice) + (k === 39 ? 1 : m.length - 1)) % m.length] });
-  else if (k === 40) { mute = !mute; say(mute ? 'Sound off' : 'Sound on', 1500); }
+  else if (k === 40) { mute = !mute; if (mute) voice.pause(); say(mute ? 'Sound off' : 'Sound on', 1500); }
   else if (k === 461 || k === 27) { if (Date.now() - leaving < 3000) { if (window.PalmSystem && PalmSystem.platformBack) PalmSystem.platformBack(); else window.close(); } else { leaving = Date.now(); say('Press Back again to leave the game', 3000); } }
   else return; e.preventDefault();
 });
