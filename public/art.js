@@ -17,7 +17,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'
 const MODE = {
   full: ['The full stocking', 'A bit of everything. About 15 minutes.'],
   hear: ['Heard it on the sleigh', 'A text message arrives. Everyone picks what it means to THEM. Then we see how differently we read it.'],
-  say: ['Say it with jingle', 'One player acts out a secret meaning. Everyone else guesses it.'],
-  flat: ['Robot Santa', 'Same game, but the player must sound like a robot. No feeling at all!'],
+  say: ['Say it with jingle', 'One player gets a little story and a feeling. They say one sentence, and let the feeling show. Everyone else guesses what is going on.'],
+  flat: ['Robot Santa', 'One player gets a little story and really feels it inside. But they must say the sentence like a robot: flat voice, blank face. Can the rest of us tell what they feel?'],
   fix: ['Re-gift that sentence', 'Something came out wrong. Rewrite it so it is clear AND kind.']
 };

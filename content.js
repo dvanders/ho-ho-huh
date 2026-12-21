@@ -14,24 +14,40 @@ exports.hear = [
   ["Uncle Joe", "Heading home now. Thanks for having us!", "Leaving already?", ["I'll miss you!", "What time is it?", "You only just got here.", "You never make an effort."], "So glad you came. Get home safe!"],
   ["Mom", null, "We need to talk about Christmas.", ["I have a fun idea!", "We need to pick a time.", "I'm not happy with the plan.", "You're in trouble."], "Can we pick a time for Christmas dinner? Nothing bad!"]
 ];
-// say: [sentence, [warm, plain, annoyed]]. Used both with feeling and deadpan.
+// say: [sentence, [warm, plain, annoyed], [the little story the speaker imagines for each one]]. Used with feeling and as a robot.
 exports.say = [
-  ["You're wearing that sweater.", ["I love that sweater!", "I see you picked that one.", "Please go and change."]],
-  ["Did you wrap this yourself?", ["It's beautiful!", "I'm wondering if the shop did it.", "It looks like a raccoon did it."]],
-  ["There's more turkey.", ["Please, have seconds!", "This is information. Turkey exists.", "Nobody is eating what I cooked."]],
-  ["You remembered.", ["I'm so touched.", "I wasn't sure you would.", "For once in your life."]],
-  ["Is that the last cookie?", ["Go on, you have it!", "I'm counting the cookies.", "You ate them all."]],
-  ["Nice tree.", ["Best tree ever!", "I confirm it is a tree.", "It's crooked and half dead."]],
-  ["You're sitting there?", ["Yay, next to me!", "I'm working out the seating.", "That's my chair."]],
-  ["Look who's here.", ["I'm so happy to see you!", "I'm telling the others.", "You're an hour late."]],
-  ["I'll just do it.", ["Relax, I've got this!", "I happen to be closest.", "You're taking forever."]],
-  ["It's what I asked for.", ["Exactly what I wanted!", "It matches the list.", "I asked for the other one."]],
-  ["Another board game?", ["Yes! Deal me in!", "I'm checking the schedule.", "Please, no more."]],
-  ["You're up early.", ["Lovely, have coffee with me!", "I looked at the clock.", "You woke the whole house."]],
-  ["Are you going to finish that?", ["I can wrap it up for you!", "I'd like it if you don't want it.", "You took too much."]],
-  ["So that's the plan.", ["I love this plan!", "I'm checking I understood.", "This plan is terrible."]],
-  ["You got me socks.", ["I adore socks!", "I have identified the item.", "Socks. Again."]],
-  ["We should do this again.", ["Best Christmas ever!", "Let's pick a date.", "Let's never do this again."]]
+  ["You're wearing that sweater.", ["I love that sweater!", "I see you picked that one.", "Please go and change."],
+    ["They come downstairs in the sweater you knitted for them. You are thrilled.", "You're packing for the trip and noting what everyone has on. You feel nothing much.", "Family photo in five minutes, and they picked the one with the stain. You are exasperated."]],
+  ["Did you wrap this yourself?", ["It's beautiful!", "I'm wondering if the shop did it.", "It looks like a raccoon did it."],
+    ["The wrapping is perfect, with a hand-tied bow. You are amazed.", "The paper looks like the shop's. You are simply curious.", "There is tape everywhere and half the gift is showing. You are not impressed."]],
+  ["There's more turkey.", ["Please, have seconds!", "This is information. Turkey exists.", "Nobody is eating what I cooked."],
+    ["Your guest loved dinner and their plate is empty. You feel generous.", "Someone asked what's left in the kitchen. You are just reporting.", "You cooked for six hours, and everyone is filling up on chips. You are hurt."]],
+  ["You remembered.", ["I'm so touched.", "I wasn't sure you would.", "For once in your life."],
+    ["They brought the exact candy you loved as a kid. You are deeply touched.", "You'd guessed it was fifty-fifty that they'd forget. You are mildly surprised.", "They forgot three years in a row. This year they remembered, an hour late. You are still sore."]],
+  ["Is that the last cookie?", ["Go on, you have it!", "I'm counting the cookies.", "You ate them all."],
+    ["You see them eyeing it, and you want them to have it. You feel kind.", "You're writing the shopping list and need a number. You feel nothing much.", "You baked two dozen this morning and got exactly one. You are cross."]],
+  ["Nice tree.", ["Best tree ever!", "I confirm it is a tree.", "It's crooked and half dead."],
+    ["You walk in and the tree takes your breath away. You are delighted.", "You're a polite guest making small talk. You feel neutral.", "It's leaning, brown, and dropping needles on your coat. You think it's awful."]],
+  ["You're sitting there?", ["Yay, next to me!", "I'm working out the seating.", "That's my chair."],
+    ["Your favourite person just picked the seat beside you. You are happy.", "You're putting out name cards and need to know. You feel neutral.", "You got up for one minute, and they took your spot. You are annoyed."]],
+  ["Look who's here.", ["I'm so happy to see you!", "I'm telling the others.", "You're an hour late."],
+    ["The door opens. It's the cousin you haven't seen in two years. You are overjoyed.", "Someone has arrived, and you're letting the kitchen know. You feel neutral.", "Dinner went cold waiting for them, and they stroll in an hour late. You are irritated."]],
+  ["I'll just do it.", ["Relax, I've got this!", "I happen to be closest.", "You're taking forever."],
+    ["They look exhausted, and you want to give them a rest. You feel caring.", "You're standing right next to it anyway. You have no feelings about it.", "You asked three times and nobody moved. You are fed up."]],
+  ["You shouldn't have.", ["I love it, thank you!", "It's just the polite thing to say.", "I really wish you hadn't."],
+    ["You open a beautiful, thoughtful gift. You are moved.", "A neighbour hands you a small box of chocolates. You say the polite thing. You feel neutral.", "They gave your four-year-old a full drum kit. You are dismayed."]],
+  ["Another board game?", ["Yes! Deal me in!", "I'm checking the schedule.", "Please, no more."],
+    ["You've been hoping all evening that someone would suggest it. You are excited.", "You're working out when to serve dessert. You feel neutral.", "It has been four hours of games, and you want your bed. You are worn out."]],
+  ["You're up early.", ["Lovely, have coffee with me!", "I looked at the clock.", "You woke the whole house."],
+    ["You love quiet mornings, and now you have company. You are pleased.", "You glance at the clock. Six a.m. It's just an observation.", "Their stomping woke you, and the baby. You are grumpy."]],
+  ["Are you going to finish that?", ["I can wrap it up for you!", "I'd like it if you don't want it.", "You took too much."],
+    ["They leave soon, and you'd like to pack it for their trip. You feel caring.", "You're still hungry, and it looks good. You are hopeful.", "They piled their plate high, and others went without. You are irritated."]],
+  ["So that's the plan.", ["I love this plan!", "I'm checking I understood.", "This plan is terrible."],
+    ["Everyone at your place, games, then a walk. It sounds perfect. You are excited.", "There were a lot of details, and you want to be sure you have them. You feel neutral.", "Six hours of driving and three houses in one day. You are dreading it."]],
+  ["You got me socks.", ["I adore socks!", "I have identified the item.", "Socks. Again."],
+    ["Thick, fuzzy socks, and your feet are always cold. You are delighted.", "Grandma can't see what you unwrapped, so you tell her. You feel neutral.", "You asked for one thing. You got socks, for the third year running. You are let down."]],
+  ["We should do this again.", ["Best Christmas ever!", "Let's pick a date.", "Let's never do this again."],
+    ["It's the best day you've had all year. You are glowing.", "It was fine, and you like to plan ahead. You feel neutral.", "Burnt food, two arguments, and the dog was sick. You mean the opposite."]]
 ];
 // fix: [what slipped out, what you really mean, the elf's patronizing version, a clear and kind one]
 exports.fix = [

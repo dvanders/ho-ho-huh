@@ -47,7 +47,7 @@ function nextRound() {
   if (mode === 'hear') G.q = { from: x[0], sent: x[1], text: x[2], raw: x[3], ord: shuffle([0, 1, 2, 3]), good: x[4] };
   else if (mode === 'fix') G.q = { text: x[0], mean: x[1], talk: x[2], good: x[3] };
   else {
-    G.q = { text: x[0], raw: x[1], ord: shuffle([0, 1, 2]), m: Math.floor(Math.random() * 3) };
+    G.q = { text: x[0], raw: x[1], scenes: x[2], ord: shuffle([0, 1, 2]), m: Math.floor(Math.random() * 3) };
     for (let i = 0; i < 2 && !G.actor; i++) {
       const k = G.turns.findIndex(pid => byPid(pid) && on(byPid(pid)));
       if (k < 0) G.turns = shuffle(live().map(p => p.pid)); else G.actor = G.turns.splice(k, 1)[0];
@@ -108,10 +108,10 @@ function view(p) { // what one screen may see; p is undefined for the TV
   const q = G.q, shown = G.phase === 'reveal';
   v.q = { from: q.from, sent: q.sent, text: q.text };
   if (G.mode === 'fix') v.q.mean = q.mean; else if (G.phase !== 'act') v.q.opts = q.ord.map(k => ({ k, t: q.raw[k] }));
-  if (p && p.pid === G.actor) v.secret = q.raw[q.m];
+  if (p && p.pid === G.actor) { v.secret = q.raw[q.m]; v.scene = q.scenes[q.m]; }
   if (G.phase === 'vote') v.entries = G.entries.map((e, i) => ({ i, text: e.text, mine: !!p && e.pid === p.pid }));
   if (shown) {
-    v.res = { ...G.res, good: q.good, m: q.m };
+    v.res = { ...G.res, good: q.good, m: q.m, scene: q.scenes && q.scenes[q.m] };
     if (G.mode === 'fix') { // only the best-loved line gets a name; everything else stays anonymous
       const top = Math.max(0, ...G.entries.map(e => e.best));
       v.entries = G.entries.map(e => ({ text: e.text, best: e.best, down: e.down, win: top > 0 && e.best === top, elf: e.pid === 0, by: top > 0 && e.best === top ? e.pid : null }));
