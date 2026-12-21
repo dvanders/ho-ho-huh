@@ -12,5 +12,6 @@ done
 [ -f "$T/set.png" ] || S=96 blender -b -P art/puppets.py -- set "$T/set.png" > /dev/null
 cwebp -quiet -q 86 -alpha_q 90 "$T/set.png" -o public/pup/set.webp
 [ -f "$T/logo.png" ] || blender -b -P art/puppets.py -- logo "$T/logo.png" > /dev/null
-cwebp -quiet -q 86 -alpha_q 90 "$T/logo.png" -o public/pup/logo.webp
+magick "$T/logo.png" -trim +repage -bordercolor none -border 24 "$T/logo_t.png"   # even margins all round
+cwebp -quiet -q 86 -alpha_q 90 "$T/logo_t.png" -o public/pup/logo.webp
 ls -la public/pup
