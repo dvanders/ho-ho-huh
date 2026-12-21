@@ -1,10 +1,10 @@
 # Felt-and-wool puppets and a miniature snow set for Ho Ho Huh?, built by script.
 # Original characters in a handmade stop-motion style.
-#   blender -b -P art/puppets.py -- char <0-7> <outdir>    eight frames of one puppet, clear background
+#   blender -b -P art/puppets.py -- char <0-7> <outdir>    eight frames of each action of one puppet, clear background
 #   blender -b -P art/puppets.py -- set <out.png>          the snowy set, clear sky
 #   blender -b -P art/puppets.py -- logo <out.png>         the title in felt letters
 #   blender -b -P art/puppets.py -- all <out.png>          every puppet on the set, to look at
-# Env: S = samples (default 64), PX = puppet frame size (default 320), THREADS (default 4).
+# Env: S = samples (default 64), PX = puppet frame size (default 256), THREADS (default 4).
 import bpy, sys, os, math, random
 from mathutils import Vector
 args = sys.argv[sys.argv.index('--') + 1:]
@@ -19,7 +19,7 @@ try:
 except Exception as e: print('gpu', e)
 sc.cycles.samples = int(os.environ.get('S', 64)); sc.cycles.use_denoising = True
 sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ.get('THREADS', 4))
-sc.render.film_transparent = True; sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
+sc.render.use_persistent_data = True; sc.render.film_transparent = True; sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
 sc.view_settings.view_transform = 'Standard'
 
 def mat(name, col, rough=.95, sheen=.35, bump=.7, scale=260, wool=True):
@@ -78,6 +78,9 @@ def on(c, r, s, dx, dz, out=0):
     k = max(0, 1 - (dx / (s[0] * r)) ** 2 - (dz / (s[2] * r)) ** 2) ** .5
     return (c[0] + dx, c[1] - s[1] * r * k - out, c[2] + dz)
 EYES = []
+ARMS, FEET = [], []             # (pivot, side, how far it lifts in degrees) and (pivot, side, resting place)
+def arm(s, loc, root, up): e = empty(loc, root); ARMS.append((e, s, up)); return e
+def foot(s, loc, root): e = empty(loc, root); FEET.append((e, s, Vector(loc))); return e
 def eyes(c, r, s, dx, dz, er, par, look=(0, 0)):
     for sx in (-1, 1):
         p = on(c, r, s, sx * dx, dz, .012); tilt = (R(-math.degrees(math.asin(min(1, dz / (s[2] * r)))) * .6), 0, R(sx * 22))
@@ -110,10 +113,10 @@ def base(body, belly=None, bs=(1, .9, 1.05), hs=(1, .95, .95), head_m=None, br=.
     if belly: ball((0, -.2, .64), br * .78, M[belly], (bs[0] * .9, bs[1] * .8, bs[2]), 1, root)
     ball(HC, HR, M[head_m or body], hs, 1, head)
     return root, head
-def limbs(root, arm, foot, ax=.66, fy=1.4):
+def limbs(root, sleeve, shoe, ax=.66, fy=1.4):
     for s in (-1, 1):
-        ball((s * ax, -.05, .82), .34, M[arm], (.34, .5, 1), 1, root, (0, R(s * -24), 0))
-        ball((s * .3, -.26, .1), .22, M[foot], (1, fy, .5), 1, root)
+        ball((s * ax, -.05, .82), .34, M[sleeve], (.34, .5, 1), 1, arm(s, (s * (ax - .1), -.05, 1.08), root, 125), (0, R(s * -24), 0))
+        ball((s * .3, -.26, .1), .22, M[shoe], (1, fy, .5), 1, foot(s, (s * .3, -.1, .1), root))
 
 def reindeer():
     root, head = base('brown', 'cream'); limbs(root, 'brown', 'wood')
@@ -134,8 +137,8 @@ def snowman():
     ring((0, 0, 2.27), .34, .06, M['coal'], .02, head, (0, R(7), 0), (1.25, 1.25, .5)); cone((.05, 0, 2.58), .3, .33, .56, M['coal'], (0, R(7), 0), .02, head); ring((.03, 0, 2.4), .31, .05, M['red'], .02, head, (0, R(7), 0))
     scarf(root, M['red'])
     for s in (-1, 1):
-        a = Vector((s * .55, 0, .95)); b = a + Vector((s * .55, -.05, .42)); stick(a, b, .035, M['wood'], root)
-        stick(b - Vector((s * .15, 0, .12)), b + Vector((s * -.02, 0, .12)), .024, M['wood'], root)
+        a = Vector((s * .55, 0, .95)); b = a + Vector((s * .55, -.05, .42)); e = arm(s, a, root, 38); stick(a, b, .035, M['wood'], e)
+        stick(b - Vector((s * .15, 0, .12)), b + Vector((s * -.02, 0, .12)), .024, M['wood'], e)
     return root, head
 def penguin():
     root, head = base('navy', 'white', (.95, .86, 1.1)); hs = (1, .95, .95)
@@ -143,7 +146,7 @@ def penguin():
     cone((0, -.68, 1.66), .13, 0, .3, M['orange'], (R(90), 0, 0), .012, head)
     for s in (-1, 1):
         ball((s * .6, 0, 1.84), .2, M['red'], (.6, 1, 1), .06, head)
-        ball((s * .68, 0, .8), .42, M['navy'], (.28, .5, 1), 1, root, (0, R(s * -22), 0)); ball((s * .3, -.28, .08), .24, M['orange'], (1, 1.4, .4), 1, root)
+        ball((s * .68, 0, .8), .42, M['navy'], (.28, .5, 1), 1, arm(s, (s * .56, 0, 1.12), root, 110), (0, R(s * -22), 0)); ball((s * .3, -.28, .08), .24, M['orange'], (1, 1.4, .4), 1, foot(s, (s * .3, -.1, .08), root))
     ring((0, 0, 1.9), .6, .04, M['red'], .012, head, (0, R(90), R(90)))
     return root, head
 def gingerbread():
@@ -151,9 +154,9 @@ def gingerbread():
     root, head = base('ginger', None, bs, hs); eyes(HC, HR, hs, .22, .1, .12, head); smile(HC, HR, hs, -.18, .2, M['white'], head, 9, .028)
     for s in (-1, 1):
         ball(on(HC, HR, hs, s * .4, -.12, .0), .09, M['pink'], (1, .4, 1), .012, head)
-        ball((s * .68, 0, .95), .3, M['ginger'], (1.2, .5, .7), 1, root, (0, R(s * 28), 0)); ball((s * .32, 0, .16), .28, M['ginger'], (.8, .5, 1.1), 1, root)
-        for k in range(5): ball((s * (.78 + k * .035), -.13, 1.0 + (k - 2) * .07 + s * 0), .032, M['white'], par=root, seg=10)
-        for k in range(5): ball((s * .32 + (k - 2) * .08, -.14, .12 + (.03 if k % 2 else -.03)), .032, M['white'], par=root, seg=10)
+        a = arm(s, (s * .45, 0, 1.0), root, 60); f = foot(s, (s * .32, 0, .3), root); ball((s * .68, 0, .95), .3, M['ginger'], (1.2, .5, .7), 1, a, (0, R(s * 28), 0)); ball((s * .32, 0, .16), .28, M['ginger'], (.8, .5, 1.1), 1, f)
+        for k in range(5): ball((s * (.78 + k * .035), -.13, 1.0 + (k - 2) * .07 + s * 0), .032, M['white'], par=a, seg=10)
+        for k in range(5): ball((s * .32 + (k - 2) * .08, -.14, .12 + (.03 if k % 2 else -.03)), .032, M['white'], par=f, seg=10)
     for k in range(11): ball(on(HC, HR, hs, (k - 5) * .085, .36 + (.035 if k % 2 else -.035), .005), .032, M['white'], par=head, seg=10)
     for k, m in enumerate(('red', 'green', 'red')): ball(on((0, 0, .7), .62, bs, 0, .28 - k * .24, .01), .07, M[m], (1, .6, 1), .012, root)
     return root, head
@@ -162,7 +165,7 @@ def elf():
     eyes(HC, HR, hs, .22, .06, .125, head); ball(on(HC, HR, hs, 0, -.1, .02), .075, M['pink'], hair=.012, par=head); smile(HC, HR, hs, -.24, .17, M['lip'], head)
     for s in (-1, 1):
         cone((s * .7, .02, 1.86), .16, 0, .5, M['skin'], (0, R(s * 68), 0), .012, head)
-        ball((s * .72, -.08, .56), .13, M['red'], hair=.03, par=root)
+        ball((s * .72, -.08, .56), .13, M['red'], hair=.03, par=ARMS[(s + 1) // 2][0])
     hat(head, M['green']); ring((0, 0, 1.22), .42, .09, M['red'], .03, root)
     for k in range(2): ball(on((0, 0, .7), .62, (1, .9, 1.05), 0, .12 - k * .26, .01), .055, M['gold'], par=root, hair=.012, seg=14)
     return root, head
@@ -177,7 +180,7 @@ def santa():
     root, head = base('red', None, head_m='skin'); limbs(root, 'red', 'coal'); hs = (1, .95, .95)
     eyes(HC, HR, hs, .22, .12, .12, head); ball(on(HC, HR, hs, 0, -.04, .03), .09, M['pink'], hair=.012, par=head)
     ball((0, -.3, 1.48), .44, M['white'], (1.05, .7, .85), .09, head)
-    for s in (-1, 1): ball((s * .14, -.6, 1.66), .13, M['white'], (1.3, .7, .7), .05, head, (0, R(s * 20), 0)); ball((s * .72, -.08, .56), .14, M['white'], hair=.05, par=root)
+    for s in (-1, 1): ball((s * .14, -.6, 1.66), .13, M['white'], (1.3, .7, .7), .05, head, (0, R(s * 20), 0)); ball((s * .72, -.08, .56), .14, M['white'], hair=.05, par=ARMS[(s + 1) // 2][0])
     hat(head, M['red'], lean=-1); ring((0, 0, .62), .6, .07, M['coal'], .012, root, sc_=(1, .9, 1.4)); ball((0, -.6, .62), .09, M['gold'], (1, .4, 1), .012, root, seg=12)
     ring((0, 0, .18), .5, .11, M['white'], .05, root, sc_=(1, .9, 1))
     return root, head
@@ -206,12 +209,32 @@ def camera(loc, aim, lens, f=None, focus=0):
     cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co; cam.lens = lens
     co.location = loc; co.rotation_euler = (Vector(aim) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
     if f: cam.dof.use_dof = True; cam.dof.focus_distance = focus; cam.dof.aperture_fstop = f
-def pose(root, head, k, n=8, seed=0):
-    """One frame of a looping idle: a sway, a nod, a blink, and a little hand-moved wobble."""
-    rnd = random.Random(seed * 100 + k); t = k / n * 2 * math.pi; j = lambda a: R(rnd.uniform(-a, a))
-    root.rotation_euler = (j(.5), R(2.6 * math.sin(t)) + j(.5), j(.8)); root.scale = (1, 1, 1 + .018 * math.sin(2 * t))
-    head.rotation_euler = (R(2.5 * math.cos(t)) + j(.6), R(4.5 * math.sin(t + 1)) + j(.6), R(3 * math.sin(t + 2)))
-    for e in EYES: e.scale = (1, 1, .12 if k == n - 3 else 1)
+CLIPS = ['idle', 'walk', 'cheer', 'wave', 'think']
+def pose(root, head, k, n=8, seed=0, clip='idle'):
+    """One frame of a looping action. Everything carries a little hand-moved wobble."""
+    rnd = random.Random(seed * 100 + k); t = k / n * 2 * math.pi; j = lambda a: R(rnd.uniform(-a, a)); sn, cs = math.sin, math.cos
+    lift = lambda s, f, up: (0, R(-s * up * f) + j(1.5), 0)
+    root.location.z = 0; root.scale = (1, 1, 1 + .02 * sn(2 * t)); limp = not ARMS      # the tree has no arms, so it leans more
+    root.rotation_euler = (j(.5), R(3.5 * sn(t)) + j(.5), j(.8)); head.rotation_euler = (R(3 * cs(t)) + j(.6), R(5 * sn(t + 1)) + j(.6), R(5 * sn(t + 2)))
+    for e, s, up in ARMS: e.rotation_euler = lift(s, .1 + .07 * sn(t + s), up)
+    for e, s, at in FEET: e.location = at
+    for e in EYES: e.scale = (1, 1, .12 if k == n - 3 and clip in ('idle', 'think') else 1)
+    if clip == 'walk':        # to the right, seen three-quarters; the game flips it to go left
+        root.rotation_euler = (R(3), R(8 * sn(t)) + j(.6), R(52)); root.location.z = .05 * abs(sn(t)); head.rotation_euler = (j(1), R(-5 * sn(t)), R(-14))
+        for e, s, up in ARMS: e.rotation_euler = (R(38 * s * cs(t)), R(-s * 10), 0)
+        for e, s, at in FEET: e.location = at + Vector((0, .2 * s * cs(t), .12 * max(0, -s * sn(t))))
+    elif clip == 'cheer':     # crouch, spring, arms up; the game adds the height
+        z = (.88, 1, 1.04, 1.03, 1.04, 1, .9, .96)[k]; f = (.25, .7, 1, .82, 1, .8, .5, .25)[k]
+        root.scale = (1 / z ** .5, 1 / z ** .5, z); root.rotation_euler = (0, R((9 if limp else 4) * sn(t)), j(1)); head.rotation_euler = (R(-6), R(5 * sn(2 * t)), 0)
+        for e, s, up in ARMS: e.rotation_euler = lift(s, f, up)
+        for e, s, at in FEET: e.location = at + Vector((s * .04, 0, -.05 if 1 < k < 5 else 0))
+    elif clip == 'wave':
+        f = (.55, .95, .72, 1, .72, 1, .85, .5)[k]; root.rotation_euler = (0, R(-3 + (9 * sn(2 * t) if limp else 0)), j(.8)); head.rotation_euler = (R(-2), R(7 + 2 * sn(t)), j(1))
+        for e, s, up in ARMS: e.rotation_euler = lift(s, f if s > 0 else .1, up)
+    elif clip == 'think':     # head on one side, a hand up to the chin
+        root.rotation_euler = (0, R(2 * sn(t)), R(6)); head.rotation_euler = (R(-5 + 2 * sn(t)), R(-10 + 3 * sn(t)), R(8 + 5 * cs(t)))
+        for e, s, up in ARMS:
+            if s < 0: e.rotation_euler = (R(-112 + 5 * sn(2 * t)), 0, R(38)) if up > 100 else lift(s, .8 + .15 * sn(2 * t), up)
 def ground(size=60, y=12):
     bpy.ops.mesh.primitive_plane_add(size=size, location=(0, y, 0)); g = bpy.context.object; g.data.materials.append(M['snow'])
     bpy.ops.object.modifier_add(type='SUBSURF'); g.modifiers[-1].subdivision_type = 'SIMPLE'; g.modifiers[-1].levels = g.modifiers[-1].render_levels = 7
@@ -222,10 +245,11 @@ def pine(x, y, s):
 
 what = args[0]
 if what == 'char':
-    i = int(args[1]); out = args[2]; px = int(os.environ.get('PX', 320)); sc.render.resolution_x = sc.render.resolution_y = px
-    root, head = CHARS[i](); lights(1.3); camera((0, -24, 2.6), (0, 0, 1.58), 235)
-    for k in range(int(os.environ.get('FR', 8))):
-        pose(root, head, k, seed=i); sc.render.filepath = os.path.join(out, f'{i}_{k}.png'); bpy.ops.render.render(write_still=True)
+    i = int(args[1]); out = args[2]; px = int(os.environ.get('PX', 256)); sc.render.resolution_x = sc.render.resolution_y = px
+    root, head = CHARS[i](); lights(1.3); tall = i in (3, 4, 6); camera((0, -24, 2.6), (0, 0, 1.68 if tall else 1.58), 217 if tall else 235)   # a wider shot, so no hat is cut off
+    for clip in os.environ.get('CLIPS', ' '.join(CLIPS)).split():
+        for k in map(int, os.environ.get('FR', '0 1 2 3 4 5 6 7').split()):
+            pose(root, head, k, seed=i, clip=clip); sc.render.filepath = os.path.join(out, f'{i}_{clip}_{k}.png'); bpy.ops.render.render(write_still=True)
 elif what == 'set':
     # Lower third: drifts of snow. Trees stand at the two sides so the middle stays clear for the words.
     random.seed(11); sc.render.resolution_x, sc.render.resolution_y = 1920, 1080; ground()

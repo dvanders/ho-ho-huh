@@ -14,7 +14,7 @@ function stage() {
   const q = s.q, r = s.res;
   if (s.phase === 'lobby') {
     const n = s.players.filter(p => p.on).length;
-    return `<div>${logo}<div><span class="btn">${n < 2 ? 'Waiting for players…' : '◀ ' + MODE[s.choice][0] + ' ▶'}</span><p style="margin-top:26px;font-size:32px">${n < 2 ? 'You need at least two.' : MODE[s.choice][1] + '<br>Press OK on the remote, or Start on the host\'s phone.'}</p></div></div>
+    return `<div>${logo}<div><span class="btn">${n < 2 ? 'Waiting for players…' : '◀ ' + MODE[s.choice][0] + ' ▶'}</span><p style="margin-top:16px;font-size:32px">${n < 2 ? 'You need at least two.' : MODE[s.choice][1] + '<br>Press OK on the remote, or Start on the host\'s phone.'}</p></div></div>
     <div class="card join"><b>Grab your phone!</b>${qr(s.url)}<p>Scan me, or open<br>${esc(s.url.replace('http://', ''))}</p></div>`;
   }
   if (s.phase === 'intro') return `<h1>${MODE[s.mode][0]}</h1><div class="card" style="font-size:52px;max-width:1300px;margin-top:50px">${MODE[s.mode][1]}</div>`;
@@ -53,8 +53,7 @@ function draw() {
   document.body.className = s.phase === 'lobby' || s.phase === 'end' ? '' : s.mode;
   const h = stage(); if (h !== last) { last = h; $('stage').className = s.phase === 'lobby' ? 'lob' : ''; $('stage').innerHTML = h; }
   $('round').textContent = s.total && s.phase !== 'end' ? `Round ${s.ri + 1} of ${s.total}` : '';
-  const f = s.players.map(p => `<div class="p ${p.on ? '' : 'off'} ${p.done && ['answer', 'write', 'vote'].includes(s.phase) ? 'done' : ''} ${s.phase === 'act' && p.pid === s.actor ? 'act' : ''}"><div class="tick"><svg viewBox="0 0 40 40"><path d="M9 21l8 8 15-17" fill="none" stroke="#2b0f1c" stroke-width="6"/></svg></div>${face(p.av)}${esc(p.name)}</div>`).join('');
-  if ($('folk').h !== f) { $('folk').innerHTML = $('folk').h = f; }
+  folk();
   const hostName = esc(by(s.host).name), w = waiting();
   $('wait').innerHTML = '<span>' + (s.phase === 'lobby' ? (s.players.length ? 'Host: ' + hostName + ' picks the game' : 'The first person to join is the host.')
     : s.phase === 'act' ? 'Waiting for ' + nm(s.actor) + ' to say it'
@@ -92,15 +91,16 @@ function script() {
 }
 // The voice comes from the Mac (see /say in server.js); music gets quieter while it talks
 const voice = new Audio(); let duck = 1;
-voice.onplay = () => { duck = .35; }; voice.onended = voice.onpause = voice.onerror = () => { duck = 1; };
+const ducking = v => { duck = v; if (box) box.gain.setTargetAtTime(v, ac.currentTime, .08); };
+voice.onplay = () => ducking(.35); voice.onended = voice.onpause = voice.onerror = () => ducking(1);
 let lastSaid = '';
 function speak(t) { if (mute || !t) return; lastSaid = t; voice.src = '/say?t=' + encodeURIComponent(t); const p = voice.play(); if (p) p.catch(e => { if (e && e.name === 'NotAllowedError') say('Press ▲ on the remote to turn the voice on'); }); }
 
 // Sound: little synthesised bells. "Deck the Halls" is in the public domain.
 let ac = null, mute = false, tune = null;
-function note(f, at, len, vol) {
+function note(f, at, len, vol, out) {
   if (mute) return; try { ac = ac || new AudioContext(); if (ac.state === 'suspended') ac.resume();
-    const t = ac.currentTime + at, g = ac.createGain(); g.connect(ac.destination); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+    const t = ac.currentTime + at, g = ac.createGain(); g.connect(out || ac.destination); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + len);
     for (const [m, type] of [[1, 'triangle'], [3, 'sine']]) { const o = ac.createOscillator(), h = ac.createGain(); h.gain.value = m === 1 ? 1 : .25; o.type = type; o.frequency.value = f * m; o.connect(h); h.connect(g); o.start(t); o.stop(t + len); }
   } catch (e) {}
 }
@@ -108,24 +108,35 @@ const hz = n => 440 * Math.pow(2, (n - 69) / 12), ding = () => { note(hz(84), 0,
 function sound(p) { const m = { intro: [72, 76, 79, 84], act: [67, 72], answer: [76, 79], write: [76, 79], vote: [76, 79], reveal: [72, 71, 72, 74, 76], end: [72, 72, 79, 76, 79, 84] }[p]; if (m) m.forEach((n, i) => note(hz(n), i * .13, .6, .14)); }
 const JINGLE = [[76, 1], [76, 1], [76, 2], [76, 1], [76, 1], [76, 2], [76, 1], [79, 1], [72, 1.5], [74, .5], [76, 4], [77, 1], [77, 1], [77, 1.5], [77, .5], [77, 1], [76, 1], [76, 1], [76, .5], [76, .5], [76, 1], [74, 1], [74, 1], [76, 1], [74, 2], [79, 2]];
 const DECK = [[79, 1.5], [77, .5], [76, 1], [74, 1], [72, 1], [74, 1], [76, 1], [72, 1], [74, .5], [76, .5], [77, .5], [74, .5], [76, 1.5], [74, .5], [72, 1], [71, 1], [72, 2]];
-let song = null;
-function music(m) { // a music box: the melody, with a soft low note on each long beat
-  if (m === song) return; song = m; clearTimeout(tune); if (!m) return;
-  const loop = i => { const [n, b] = m[i]; if (!document.hidden) { note(hz(n), 0, .9, .07 * duck); if (b >= 1) note(hz(n - 24), 0, 1.2, .05 * duck); } tune = setTimeout(() => loop((i + 1) % m.length), b * 300 + (i === m.length - 1 ? 2500 : 0)); }; loop(0);
+let song = null, box = null, quietAt = Date.now();
+// A music box: the melody, with a soft low note on each long beat. The whole tune is handed to the sound
+// card in one go, so it keeps time even when the TV is busy.
+function music(m) {
+  if (m === song) return; song = m; clearTimeout(tune); if (box) { try { box.disconnect(); } catch (e) {} box = null; } if (!m) return;
+  const loop = () => {
+    let at = .1; for (const [n, b] of m) at += b * .3;
+    if (!mute && !document.hidden && !resting()) try {
+      ac = ac || new AudioContext(); if (ac.state === 'suspended') ac.resume(); if (box) box.disconnect(); box = ac.createGain(); box.gain.value = duck; box.connect(ac.destination);
+      let t = .1; for (const [n, b] of m) { note(hz(n), t, .9, .07, box); if (b >= 1) note(hz(n - 24), t, 1.2, .05, box); t += b * .3; }
+    } catch (e) {}
+    tune = setTimeout(loop, at * 1000 + 2500);
+  }; loop();
 }
+// Nobody has joined for a while: stop the music, and let the TV's own screensaver come on
+const resting = () => !!s && !s.players.some(p => p.on) && Date.now() - quietAt > 6e5;
 
 const send = o => fetch('/do', { method: 'POST', body: JSON.stringify({ tv: true, ...o }) }).catch(() => {});
 let sayT = 0, skipAt = 0;
 const say = (t, ms) => { clearTimeout(sayT); $('msg').textContent = t; $('msg').style.display = t ? 'block' : 'none'; if (ms) sayT = setTimeout(() => say(''), ms); };
 addEventListener('keydown', e => {
-  if (!s) return; const k = e.keyCode, m = PICK;
+  if (!s) return; quietAt = Date.now(); const k = e.keyCode, m = PICK;
   if (k === 13 && !e.repeat) { // a round in progress needs OK twice, so a stray press can't skip it
     if (['act', 'answer', 'write', 'vote'].includes(s.phase) && Date.now() - skipAt > 4000) { skipAt = Date.now(); say('Still waiting for answers. Press OK again to skip.', 4000); }
     else { skipAt = 0; say(''); send({ a: s.phase === 'lobby' ? 'start' : 'next', ph: s.phase, ri: s.ri }); }
   }
   else if (k === 38) { say(''); speak(lastSaid); }
   else if ((k === 37 || k === 39) && s.phase === 'lobby') send({ a: 'choice', v: m[(m.indexOf(s.choice) + (k === 39 ? 1 : m.length - 1)) % m.length] });
-  else if (k === 40) { mute = !mute; if (mute) voice.pause(); say(mute ? 'Sound off' : 'Sound on', 1500); }
+  else if (k === 40) { mute = !mute; if (mute) { voice.pause(); if (box) box.disconnect(); } say(mute ? 'Sound off' : 'Sound on', 1500); }
   else if (k === 461 || k === 27) { if (Date.now() - leaving < 3000) { if (window.PalmSystem && PalmSystem.platformBack) PalmSystem.platformBack(); else window.close(); } else { leaving = Date.now(); say('Press Back again to leave the game', 3000); } }
   else return; e.preventDefault();
 });
@@ -133,9 +144,9 @@ addEventListener('keydown', e => {
 let awakeLog = 'not asked';
 try {
   const b = new PalmServiceBridge();
-  b.onservicecallback = m => { awakeLog = m; try { const r = JSON.parse(m); if (r.timestamp) new PalmServiceBridge().call('luna://com.webos.service.tvpower/power/responseScreenSaverRequest', JSON.stringify({ clientName: 'hohohuh', ack: false, timestamp: r.timestamp })); } catch (e) {} };
+  b.onservicecallback = m => { awakeLog = m; try { const r = JSON.parse(m); if (r.timestamp) new PalmServiceBridge().call('luna://com.webos.service.tvpower/power/responseScreenSaverRequest', JSON.stringify({ clientName: 'hohohuh', ack: resting(), timestamp: r.timestamp })); } catch (e) {} };
   b.call('luna://com.webos.service.tvpower/power/registerScreenSaverRequest', JSON.stringify({ subscribe: true, clientName: 'hohohuh' }));
 } catch (e) { awakeLog = 'no bridge: ' + e.message; }
 const es = new EventSource('/events?tv=1');
-es.onmessage = e => { s = JSON.parse(e.data); if (s.left !== null) end = Date.now() + s.left; if ($('msg').textContent.startsWith('Lost')) say(''); draw(); };
+es.onmessage = e => { s = JSON.parse(e.data); if (s.players.some(p => p.on)) quietAt = Date.now(); if (s.left !== null) end = Date.now() + s.left; if ($('msg').textContent.startsWith('Lost')) say(''); draw(); };
 es.onerror = () => say('Lost the game server. Is the Mac awake? Trying again…');
