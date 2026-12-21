@@ -102,7 +102,7 @@ const say = [
     "I felt sad when the goodnight hugs stopped. I get it. Could we have a new thing, like a fist bump?"],
   ["Somebody ate the leftovers.", ["Good, I'm glad they got eaten!", "The box is empty.", "Those were mine."],
     ["You hate wasting food, and the fridge is clear. You are pleased.", "You're checking what to cook tonight. You feel neutral.", "You saved that pasta for lunch and put your name on it. You are annoyed."],
-    "I was annoyed that my lunch was eaten, with my name on it. Could we agree that food with a name on it is off limits?"],
+    "I was annoyed that my lunch was eaten. It had my name on it. Could we agree that food with a name on it is off limits?"],
   ["You answered.", ["I'm so glad to hear your voice!", "The call connected.", "After five tries."],
     ["You've been hoping they'd pick up, and they did. You are relieved and happy.", "You're testing the new phone line. You feel neutral.", "You called five times about something urgent. You are fed up."],
     "I got fed up calling five times about something urgent. If you can't talk, could you send a quick 'busy' text?"],

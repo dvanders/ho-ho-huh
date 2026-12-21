@@ -96,7 +96,7 @@ exports.later = {
   "You're wearing that sweater.": "I got stressed before the family photo and fussed about clothes. Next year, could we pick photo outfits the night before?",
   "Did you wrap this yourself?": "I felt disappointed when my gift showed through the paper early. Next year, could we use gift bags so it stays a surprise?",
   "There's more turkey.": "I worked hard on dinner and felt hurt when people filled up on chips. Could we hold the snacks next year?",
-  "You remembered.": "I felt hurt when my birthday slipped by, because it means a lot to me. Could we put it on our shared calendar?",
+  "You remembered.": "I felt hurt when my birthday and our anniversary slipped by. They mean a lot to me. Could we put them on our shared calendar?",
   "Is that the last cookie?": "I was sad that I baked those cookies and only got one. Next time, could we set a few aside for the baker?",
   "Nice tree.": "I got nervous seeing how dry the tree was. Dry trees worry me. Want to go pick one together next year?",
   "You're sitting there?": "I got annoyed when I lost my chair. It's much easier on my back. Next time, could I leave my sweater on it to save it?",
@@ -198,3 +198,7 @@ exports.tips = [
 const M = require('./more.js');
 for (const k of ['hear', 'say', 'fix', 'ask', 'when']) exports[k] = exports[k].concat(M[k]);
 Object.assign(exports.later, M.later);
+
+// stories.js holds the full stories for every acting sentence
+const S = require('./stories.js');
+exports.say = exports.say.map(x => [x[0], x[1], S[x[0]] || x[2]]);
