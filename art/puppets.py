@@ -246,7 +246,7 @@ elif what == 'logo':
             if not back: fuzz(o, .03, 3000)
     word('HO', -2.2, .9, 2.3, -8, M['white']); word('HO', 1.6, 1.1, 2.3, 5, M['gold']); word('HUH?', -.1, -1.9, 3.3, -3, M['white'])
     e = empty((0, 0, 0)); hat(e, M['green'], top=0, r=.5); e.location = (-3.45, -.3, 2.3); e.rotation_euler = (0, R(-20), 0); e.scale = (1.5, 1.5, 1.5)
-    lights(2.2, (0, 0, 0)); camera((-.35, -30, .15), (-.35, 0, .15), 50); sc.camera.data.type = 'ORTHO'; sc.camera.data.ortho_scale = 11.6
+    lights(2.2, (0, 0, 0)); camera((-.35, -30, .45), (-.35, 0, .45), 50); sc.camera.data.type = 'ORTHO'; sc.camera.data.ortho_scale = 12.6
     sc.render.filepath = args[1]; bpy.ops.render.render(write_still=True)
 else:
     random.seed(11); sc.render.resolution_x, sc.render.resolution_y = 1920, 1080; sc.render.film_transparent = False; ground()
