@@ -16,7 +16,7 @@ const face = (i, s = '') => `<svg class="av ${s}" viewBox="0 0 100 100" aria-hid
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const MODE = {
   full: ['The full stocking', 'A bit of everything. About 15 minutes.'],
-  hear: ['Heard it on the sleigh', 'Read the message. Pick what YOU think it means. Then guess what most people picked.'],
+  hear: ['Heard it on the sleigh', 'Read the message. Pick what YOU think it means. Then guess what most people will pick.'],
   say: ['Say it with jingle', 'One player acts out a secret meaning. Everyone else guesses it.'],
   flat: ['Robot Santa', 'Same game, but the player must sound like a robot. No feeling at all!'],
   fix: ['Re-gift that sentence', 'Something came out wrong. Rewrite it so it is clear AND kind.']

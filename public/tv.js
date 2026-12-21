@@ -23,7 +23,7 @@ function stage() {
   if (s.phase === 'vote') return `<h2>Everyone: which one would you like to hear?</h2><p style="font-size:34px;margin-top:10px">It should mean: ${q.mean}</p><div class="ents ${s.entries.length > 6 ? 'many' : ''}">${s.entries.map(e => `<div class="card ent">${esc(e.text)}</div>`).join('')}</div>`;
   if (s.phase === 'reveal' && s.mode === 'fix') {
     const w = s.entries.filter(e => e.win), who = w.map(e => e.elf ? 'a cheeky elf' : nm(e.by));
-    return `<h2>${w.length ? 'Best wrapped: ' + list(who) + '!' : 'Nobody voted!'}</h2><div class="ents ${s.entries.length > 6 ? 'many' : ''}">${s.entries.map(e => `<div class="card ent ${e.win ? 'win' : ''}">${esc(e.text)}${e.elf ? '<small style="color:#0b7a45">The elf wrote this one!</small>' : ''}${e.best && !e.win ? `<small style="color:#2b0f1c">${e.best} ${e.best > 1 ? 'votes' : 'vote'}</small>` : ''}${e.down ? `<small>${e.down} ${e.down > 1 ? 'people' : 'person'} felt talked down to</small>` : ''}</div>`).join('')}</div>
+    return `<h2>${w.length ? 'Most people liked: ' + list(who.map(w => w + "'s")) + '!' : 'Nobody voted!'}</h2><div class="ents ${s.entries.length > 6 ? 'many' : ''}">${s.entries.map(e => `<div class="card ent ${e.win ? 'win' : ''}">${esc(e.text)}${e.elf ? '<small style="color:#0b7a45">The elf wrote this one!</small>' : ''}${e.best && !e.win ? `<small style="color:#2b0f1c">${e.best} ${e.best > 1 ? 'votes' : 'vote'}</small>` : ''}${e.down ? `<small>${e.down} ${e.down > 1 ? 'people' : 'person'} felt talked down to</small>` : ''}</div>`).join('')}</div>
     <p class="foot">Another way: <b>“${r.good}”</b>${s.entries.length > 6 ? '' : '<br>Tip: ' + r.tip}</p>`;
   }
   if (s.phase === 'reveal') {
@@ -33,19 +33,19 @@ function stage() {
     else foot = `${r.ok} of ${r.n} understood ${nm(s.actor)}.` + (un.length ? ` <b>${list(un)} felt certain!</b>` : '');
     return `<div class="shout small">“${q.text}”</div>${hear ? '' : `<p style="font-size:36px;margin-top:22px">${nm(s.actor)} meant…</p>`}<div class="opts" style="--n:${q.opts.length}${hear ? '' : ';margin-top:20px'}">${q.opts.map(o => `<div class="card opt ${!hear && o.k === r.m ? 'win' : ''}"><span>${o.t}</span><div class="who">${s.picks.filter(p => p.k === o.k).map((p, i) => `<div style="animation-delay:${.6 + i * .25}s">${face(by(p.pid).av)}${nm(p.pid)}</div>`).join('')}</div></div>`).join('')}</div><p class="foot">${foot}</p>`;
   }
-  const t = Math.max(0, ...s.players.map(p => p.score)), win = s.players.filter(p => p.score === t).map(p => esc(p.name)), f = s.stat;
-  return `<h1 style="font-size:88px">${list(win)} ${win.length > 1 ? 'win' : 'wins'}!</h1><div class="stat">
-  ${f.say[1] ? `<div class="card"><div class="big">${f.say[0]} of ${f.say[1]}</div>right when it was said with feeling</div>` : ''}
-  ${f.flat[1] ? `<div class="card"><div class="big">${f.flat[0]} of ${f.flat[1]}</div>right when it was said like a robot</div>` : ''}
+  const f = s.stat;
+  return `<h1 style="font-size:88px">That's a wrap!</h1><p style="font-size:40px;margin-top:24px">No winners, no losers. Here is how we did as a team:</p><div class="stat">
+  ${f.say[1] ? `<div class="card"><div class="big">${f.say[0]} of ${f.say[1]}</div>times the meaning got through, said with feeling</div>` : ''}
+  ${f.flat[1] ? `<div class="card"><div class="big">${f.flat[0]} of ${f.flat[1]}</div>times the meaning got through, said like a robot</div>` : ''}
   ${f.hear[1] ? `<div class="card"><div class="big">${f.hear[0]} of ${f.hear[1]}</div>messages that everyone read the same way</div>` : ''}
-  ${f.say[1] + f.flat[1] ? `<div class="card"><div class="big">${f.sure}</div>${f.sure === 1 ? 'time' : 'times'} someone was certain, and wrong</div>` : ''}</div>
+  ${f.say[1] + f.flat[1] ? `<div class="card"><div class="big">${f.sure}</div>${f.sure === 1 ? 'time' : 'times'} someone felt certain, and heard something else</div>` : ''}</div>
   <p class="foot" style="font-size:46px">Magic words for the holidays: <b>“How did you mean that?”</b></p>`;
 }
 function draw() {
   document.body.className = s.phase === 'lobby' || s.phase === 'end' ? '' : s.mode;
   const h = stage(); if (h !== last) { last = h; $('stage').className = s.phase === 'lobby' ? 'lob' : ''; $('stage').innerHTML = h; }
   $('round').textContent = s.total && s.phase !== 'end' ? `Round ${s.ri + 1} of ${s.total}` : '';
-  const f = s.players.map(p => `<div class="p ${p.on ? '' : 'off'} ${p.done && ['answer', 'write', 'vote'].includes(s.phase) ? 'done' : ''} ${s.phase === 'act' && p.pid === s.actor ? 'act' : ''}">${p.gain ? `<div class="gain">+${p.gain}</div>` : ''}<div class="tick"><svg viewBox="0 0 40 40"><path d="M9 21l8 8 15-17" fill="none" stroke="#2b0f1c" stroke-width="6"/></svg></div>${face(p.av)}${esc(p.name)}${s.phase === 'lobby' ? '' : `<div class="pts">${p.score}</div>`}</div>`).join('');
+  const f = s.players.map(p => `<div class="p ${p.on ? '' : 'off'} ${p.done && ['answer', 'write', 'vote'].includes(s.phase) ? 'done' : ''} ${s.phase === 'act' && p.pid === s.actor ? 'act' : ''}"><div class="tick"><svg viewBox="0 0 40 40"><path d="M9 21l8 8 15-17" fill="none" stroke="#2b0f1c" stroke-width="6"/></svg></div>${face(p.av)}${esc(p.name)}</div>`).join('');
   if ($('folk').h !== f) { $('folk').innerHTML = $('folk').h = f; }
   const hostName = esc(by(s.host).name), w = waiting();
   $('wait').innerHTML = '<span>' + (s.phase === 'lobby' ? (s.players.length ? 'Host: ' + hostName + '. ' + hostName + ' picks a game and presses Start.' : 'The first person to join is the host.')
@@ -68,11 +68,11 @@ function script() {
   if (s.phase === 'answer') return s.mode === 'hear' ? q.ctx + ' ' + T(q.text) + ' What does that mean to you? Everyone, answer on your phone. Take your time.' : 'Now, everyone except ' + a + ': what did ' + a + ' mean? Answer on your phone.';
   if (s.phase === 'write') return 'Oops. This came out: ' + T(q.text) + ' But what you really mean is: ' + q.mean + ' Everyone, rewrite it on your phone, so it is clear, and kind. Take your time.';
   if (s.phase === 'vote') return 'Here they are. One was written by a cheeky elf. Everyone, read them, then vote on your phone for the one you would like to hear.';
-  if (s.phase === 'end') { const t = Math.max(0, ...s.players.map(p => p.score)), w = s.players.filter(p => p.score === t).map(p => p.name); return list(w) + (w.length > 1 ? ' win!' : ' wins!') + ' And the magic words for the holidays are: how did you mean that?'; }
+  if (s.phase === 'end') return "That's a wrap! Nobody wins and nobody loses. Same words, different messages, and that is normal. The magic words for the holidays are: how did you mean that?";
   if (s.phase !== 'reveal') return '';
   let t;
   if (s.mode === 'hear') t = r.kinds > 1 ? 'Same words, ' + r.kinds + ' different messages. A clearer way to say it: ' + T(r.good) : r.kinds ? 'Everyone heard the same thing. A Christmas miracle!' : '';
-  else if (s.mode === 'fix') { const w = s.entries.filter(e => e.win).map(e => e.elf ? 'a cheeky elf' : by(e.by).name); t = (w.length ? 'Best wrapped: ' + list(w) + '. ' : '') + 'Another way to say it: ' + T(r.good); }
+  else if (s.mode === 'fix') { const w = s.entries.filter(e => e.win).map(e => e.elf ? 'a cheeky elf' : by(e.by).name); t = (w.length ? 'Most people liked the one by ' + list(w) + '. ' : '') + 'Another way to say it: ' + T(r.good); }
   else { const un = s.picks.filter(p => p.sure === 2 && p.k !== r.m).map(p => by(p.pid).name); t = a + ' meant: ' + q.opts.find(o => o.k === r.m).t + ' ' + r.ok + ' of ' + r.n + ' got it.' + (un.length ? ' ' + list(un) + (un.length > 1 ? ' were' : ' was') + ' certain!' : ''); }
   return t + ' ' + host + ', press Next when everyone is ready.';
 }

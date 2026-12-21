@@ -23,8 +23,8 @@ left/right = pick a game, down = sound, back twice = leave). The Mac must stay o
 | Re-gift that sentence | Rewrite a sentence that came out wrong, then vote. An elf adds a patronizing one |
 | The full stocking | All of them |
 
-How each person tends to read messages is shown only on their own phone. On the TV, only winning
-rewrites get a name.
+How each person tends to read messages is shown only on their own phone. There are no points and no winner. On the TV, only the
+best-liked rewrites get a name.
 
 ## Change it
 
