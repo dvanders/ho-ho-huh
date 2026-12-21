@@ -1,5 +1,6 @@
 #!/bin/sh
 # Package the TV app and install it. Does not open it.   DEVICE=name ./deploy.sh
+# To make the TV app open the copy on Cloudflare:   GAME_URL=https://… ./deploy.sh
 set -e
 . "$(dirname "$0")/common.sh"
 echo "window.GAME_URL = '$URL';" > app/config.js

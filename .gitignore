@@ -3,3 +3,5 @@ app/config.js
 .DS_Store
 voice/*.onnx
 voice/*.bin
+.wrangler/
+node_modules/

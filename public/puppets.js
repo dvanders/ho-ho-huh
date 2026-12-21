@@ -65,7 +65,9 @@ setInterval(() => {
   if (!BUSY.includes(s.phase) && beat > nextFun) {
     nextFun = beat + (s.phase === 'end' ? 10 : s.players.length ? 45 : 22) + Math.floor(Math.random() * 25);
     const free = [...cast.values()].filter(p => !p.gone && p.x === p.to && !p.todo.length && !p.el.classList.contains('off')), p = free[Math.floor(Math.random() * free.length)], r = Math.random();
-    if (p) { if (s.phase === 'end') act(p, 'cheer', 3); else if (r < (p.ghost ? .6 : .3)) { p.to = Math.max(0, Math.min(WIDE - W, p.home + (p.x > p.home ? -1 : 1) * (p.ghost ? 110 : 60))); p.back = !p.ghost; } else act(p, r < .75 || p.ghost ? 'wave' : 'cheer', 2); }
+    // a stroll never ends in a neighbour's place
+    if (p) { if (s.phase === 'end') act(p, 'cheer', 3); else if (r < (p.ghost ? .6 : .3)) { const to = Math.max(0, Math.min(WIDE - W, p.home + (p.x > p.home ? -1 : 1) * (p.ghost ? 70 : 60) * (Math.random() < .5 ? 1 : -1)));
+      if ([...cast.values()].every(o => o === p || (Math.abs(o.to - to) > 150 && Math.abs(o.x - to) > 150))) { p.to = to; p.back = !p.ghost; } else act(p, 'wave', 2); } else act(p, r < .75 || p.ghost ? 'wave' : 'cheer', 2); }
   }
   for (const p of cast.values()) {
     if (p.x !== p.to) { // on the way somewhere

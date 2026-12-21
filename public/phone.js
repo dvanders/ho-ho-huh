@@ -1,5 +1,7 @@
 const m = document.getElementById('m');
 const store = { get: k => { try { return localStorage.getItem('hhh.' + k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem('hhh.' + k, v); } catch (e) {} } };
+// Over the internet the TV's QR code carries a room code; at home there is only one game and no code
+const cloud = !/^(\d+\.|localhost)/.test(location.hostname), code = (new URLSearchParams(location.search).get('r') || '').toUpperCase(), room = code ? 'r=' + encodeURIComponent(code) + '&' : '';
 let id = store.get('id'), s = null, es = null, last = '', key = '', c = {}, av = +(store.get('av') || Math.floor(Math.random() * 8)), err = '';
 const S = ['Just guessing', 'Fairly sure', 'Certain'];
 const press = (k, v, t) => `<button data-c="${k}" data-v="${v}" aria-pressed="${c[k] === v}">${t}</button>`;
@@ -9,7 +11,8 @@ const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and 
 const others = () => { const w = s.players.filter(p => p.need !== false && !p.done && !(s.phase === 'answer' && p.pid === s.actor)).map(p => esc(p.name)); return w.length ? 'Waiting for ' + list(w) + '.' : 'Everyone is done!'; };
 const next = (t, skip) => s.me.host ? `<div class="end"><button class="${skip ? 'quiet' : 'go'}" data-a="next">${t}</button></div>` : '';
 
-function join() { return `<h1>Ho Ho Huh?</h1><p>The Christmas party game. Who are you?</p><input id="name" aria-label="Your name" placeholder="Your name" maxlength="12" autocomplete="off" value="${esc(store.get('name') || '')}"><div class="g4">${AV.map((a, i) => `<button data-av="${i}" aria-label="${a[0]}" aria-pressed="${av === i}">${face(i)}</button>`).join('')}</div><p role="alert">${esc(err)}</p><div class="end"><button class="go" data-a="join">Jump in</button></div>`; }
+function join() { if (cloud && !code) return `<h1>Ho Ho Huh?</h1><p>Scan the code on the TV, or type its five letters here.</p><input id="code" aria-label="Code on the TV" placeholder="Code" maxlength="5" autocomplete="off" autocapitalize="characters"><div class="end"><button class="go" data-a="code">Go</button></div>`;
+  return `<h1>Ho Ho Huh?</h1><p>The Christmas party game. Who are you?</p><input id="name" aria-label="Your name" placeholder="Your name" maxlength="12" autocomplete="off" value="${esc(store.get('name') || '')}"><div class="g4">${AV.map((a, i) => `<button data-av="${i}" aria-label="${a[0]}" aria-pressed="${av === i}">${face(i)}</button>`).join('')}</div><p role="alert">${esc(err)}</p><div class="end"><button class="go" data-a="join">Jump in</button></div>`; }
 function log() { // something to keep: the family's own phrase and three ideas. No scores.
   return `<div class="card st"><h2>To take away</h2><p>When you can't tell how someone meant it, ask:</p><h2>“${esc(s.phrase || 'Quick check: how did you mean that?')}”</h2>${(s.tips || []).map(t => `<p>${esc(t)}</p>`).join('')}</div>`;
 }
@@ -37,10 +40,10 @@ function draw() {
   else { const k = s.phase + s.ri; if (k !== key) { key = k; c = {}; scrollTo(0, 0); } document.body.className = ['lobby', 'end'].includes(s.phase) ? '' : s.mode; const p = s.players.find(p => p.pid === s.me.pid); h = `<header>${face(s.me.av)}<span>${esc(s.me.name)}${s.me.host ? ' (host)' : ''}</span></header>` + body(); }
   if (h !== last) { const o = document.getElementById('t'), v = o && o.value; last = h; m.innerHTML = h; const n = document.getElementById('t'); if (n && v) { n.value = v; n.focus(); } } // keep a half-typed answer
 }
-const post = o => fetch('/do', { method: 'POST', body: JSON.stringify({ id, ph: s && s.phase, ri: s ? s.ri : undefined, ...o }) }).then(r => r.json()).catch(() => ({ error: "Can't reach the game. Are you on the home Wi-Fi?" }));
+const post = o => fetch('/do?' + room, { method: 'POST', body: JSON.stringify({ id, ph: s && s.phase, ri: s ? s.ri : undefined, ...o }) }).then(r => r.json()).catch(() => ({ error: "Can't reach the game. Check your connection and try again." }));
 function connect() {
   if (es) es.close(); if (!id) return draw();
-  es = new EventSource('/events?id=' + id);
+  es = new EventSource('/events?' + room + 'id=' + id);
   es.onmessage = e => { s = JSON.parse(e.data); draw(); };
   es.onerror = () => { if (es.readyState === 2) { id = null; s = null; key = ''; document.body.className = ''; draw(); } }; // server no longer knows us
 }
@@ -55,6 +58,7 @@ function stayAwake() {
 addEventListener('click', stayAwake, true);
 m.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
+  if (d.a === 'code') { const v = document.getElementById('code').value.trim().toUpperCase(); if (v) location.href = '/?r=' + encodeURIComponent(v); return; }
   if (d.av) { store.set('name', document.getElementById('name').value); av = +d.av; store.set('av', av); return draw(); }
   if (d.chip) { const t = document.getElementById('t'); if (!t.value) t.value = d.chip; t.focus(); return; }
   if (d.mode) return post({ a: 'choice', v: d.mode });

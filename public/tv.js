@@ -15,7 +15,7 @@ function stage() {
   if (s.phase === 'lobby') {
     const n = s.players.filter(p => p.on).length;
     return `<div>${logo}<div><span class="btn">${n < 2 ? 'Waiting for players…' : '◀ ' + MODE[s.choice][0] + ' ▶'}</span><p style="margin-top:16px;font-size:32px">${n < 2 ? 'You need at least two.' : MODE[s.choice][1] + '<br>Press OK on the remote, or Start on the host\'s phone.'}</p></div></div>
-    <div class="card join"><b>Grab your phone!</b>${qr(s.url)}<p>Scan me, or open<br>${esc(s.url.replace('http://', ''))}</p></div>`;
+    <div class="card join"><b>Grab your phone!</b>${qr(s.url)}<p>Scan me, or open<br>${esc(s.url.replace(/^https?:\/\//, '').split('/?r=')[0])}${s.url.includes('?r=') ? `<br>Code: <b style="display:inline;font-size:40px">${esc(s.url.split('?r=')[1])}</b>` : ''}</p></div>`;
   }
   if (s.phase === 'intro') return `<h1>${MODE[s.mode][0]}</h1><div class="card" style="font-size:52px;max-width:1300px;margin-top:50px">${MODE[s.mode][1]}</div>`;
   if (s.phase === 'act') return `<div class="ctx">All eyes on <b style="color:var(--gold)">${nm(s.actor)}</b>!</div><div class="shout">“${q.text}”</div><p class="sub">${s.mode === 'say' ? `${nm(s.actor)}: read the story on your phone and feel it. Then say this, and let it show!` : `${nm(s.actor)} is reading a story and feeling something strongly.<br>An experiment: ${nm(s.actor)} will <b style="color:var(--gold)">try to hide it</b>. Flat voice, blank face.`}<br>Everyone else: watch and listen. What is going on inside ${nm(s.actor)}?</p>`;
@@ -94,7 +94,7 @@ const voice = new Audio(); let duck = 1;
 const ducking = v => { duck = v; if (box) box.gain.setTargetAtTime(v, ac.currentTime, .08); };
 voice.onplay = () => ducking(.35); voice.onended = voice.onpause = voice.onerror = () => ducking(1);
 let lastSaid = '';
-function speak(t) { if (mute || !t) return; lastSaid = t; voice.src = '/say?t=' + encodeURIComponent(t); const p = voice.play(); if (p) p.catch(e => { if (e && e.name === 'NotAllowedError') say('Press ▲ on the remote to turn the voice on'); }); }
+function speak(t) { if (mute || !t) return; lastSaid = t; voice.src = '/say?' + room + 't=' + encodeURIComponent(t); const p = voice.play(); if (p) p.catch(e => { if (e && e.name === 'NotAllowedError') say('Press ▲ on the remote to turn the voice on'); }); }
 
 // Sound: little synthesised bells. "Deck the Halls" is in the public domain.
 let ac = null, mute = false, tune = null;
@@ -125,7 +125,7 @@ function music(m) {
 // Nobody has joined for a while: stop the music, and let the TV's own screensaver come on
 const resting = () => !!s && !s.players.some(p => p.on) && Date.now() - quietAt > 6e5;
 
-const send = o => fetch('/do', { method: 'POST', body: JSON.stringify({ tv: true, ...o }) }).catch(() => {});
+const send = o => fetch('/do?' + room, { method: 'POST', body: JSON.stringify({ tv: true, ...o }) }).catch(() => {});
 let sayT = 0, skipAt = 0;
 const say = (t, ms) => { clearTimeout(sayT); $('msg').textContent = t; $('msg').style.display = t ? 'block' : 'none'; if (ms) sayT = setTimeout(() => say(''), ms); };
 addEventListener('keydown', e => {
@@ -147,6 +147,18 @@ try {
   b.onservicecallback = m => { awakeLog = m; try { const r = JSON.parse(m); if (r.timestamp) new PalmServiceBridge().call('luna://com.webos.service.tvpower/power/responseScreenSaverRequest', JSON.stringify({ clientName: 'hohohuh', ack: resting(), timestamp: r.timestamp })); } catch (e) {} };
   b.call('luna://com.webos.service.tvpower/power/registerScreenSaverRequest', JSON.stringify({ subscribe: true, clientName: 'hohohuh' }));
 } catch (e) { awakeLog = 'no bridge: ' + e.message; }
-const es = new EventSource('/events?tv=1');
-es.onmessage = e => { s = JSON.parse(e.data); if (s.players.some(p => p.on)) quietAt = Date.now(); if (s.left !== null) end = Date.now() + s.left; if ($('msg').textContent.startsWith('Lost')) say(''); draw(); };
-es.onerror = () => say('Lost the game server. Is the Mac awake? Trying again…');
+// Over the internet each TV has its own room: a short code for the phones, and a key that only this TV knows
+let room = '', es;
+async function open() {
+  if (!/^(\d+\.|localhost)/.test(location.hostname)) for (let i = 0; i < 9; i++) {
+    let o = null; try { o = JSON.parse(localStorage.getItem('hhh.room')); } catch (e) {}
+    if (!o) { const r = crypto.getRandomValues(new Uint8Array(21)), A = 'BCDFGHJKLMNPQRSTVWXZ'; o = { r: [...r.slice(0, 5)].map(x => A[x % 20]).join(''), k: [...r.slice(5)].map(x => x.toString(16)).join('') }; }
+    room = 'r=' + o.r + '&k=' + o.k + '&';
+    let a = null; try { a = await (await fetch('/claim?' + room, { method: 'POST' })).json(); } catch (e) {}
+    if (a && a.ok) { try { localStorage.setItem('hhh.room', JSON.stringify(o)); } catch (e) {} break; }
+    if (a) { try { localStorage.removeItem('hhh.room'); } catch (e) {} } else { say('Looking for the game…'); await new Promise(r => setTimeout(r, 3000)); i--; }
+  }
+  say(''); es = new EventSource('/events?' + room + 'tv=1'); es.onmessage = heard; es.onerror = () => { say('Lost the game. Trying again…'); if (es.readyState === 2) setTimeout(open, 3000); };
+}
+const heard = e => { s = JSON.parse(e.data); if (s.players.some(p => p.on)) quietAt = Date.now(); if (s.left !== null) end = Date.now() + s.left; if ($('msg').textContent.startsWith('Lost')) say(''); draw(); };
+open();

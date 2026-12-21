@@ -49,7 +49,7 @@ M = dict(
 def fuzz(o, length=.035, dens=5200, n=None):
     a = sum(p.area for p in o.data.polygons) * (abs(o.scale.x * o.scale.y * o.scale.z) ** (2 / 3))
     md = o.modifiers.new('fuzz', 'PARTICLE_SYSTEM'); ps = md.particle_system.settings
-    ps.type = 'HAIR'; ps.count = n or max(300, int(a * dens)); ps.hair_length = length; ps.child_type = 'INTERPOLATED'; ps.rendered_child_count = 6
+    ps.type = 'HAIR'; ps.count = n or min(30000, max(300, int(a * dens))); ps.hair_length = length; ps.child_type = 'INTERPOLATED'; ps.rendered_child_count = 6
     ps.roughness_2 = .1; ps.roughness_endpoint = .06; ps.root_radius = .5; ps.tip_radius = .1; ps.radius_scale = .004; ps.brownian_factor = .02; ps.material = 1
 
 def done(o, m, hair, par, sc_=None, rot=None):
@@ -240,7 +240,7 @@ def ground(size=60, y=12):
     bpy.ops.object.modifier_add(type='SUBSURF'); g.modifiers[-1].subdivision_type = 'SIMPLE'; g.modifiers[-1].levels = g.modifiers[-1].render_levels = 7
     t = bpy.data.textures.new('drift', 'CLOUDS'); t.noise_scale = 3.5; d = g.modifiers.new('d', 'DISPLACE'); d.texture = t; d.strength = .8; d.mid_level = .5; bpy.ops.object.shade_smooth()
 def pine(x, y, s):
-    for k in range(3): cone((x, y, s * (.75 + k * .62)), s * (.85 - k * .2), 0, s * 1.1, M['pine'], hair=.05 * s if s < 2 else 0)
+    for k in range(3): cone((x, y, s * (.75 + k * .62)), s * (.85 - k * .2), 0, s * 1.1, M['pine'], hair=.025 * s if y < 17 else 0)
     cone((x, y, s * .15), s * .12, s * .12, s * .5, M['wood']); ball((x, y, s * 2.58), s * .15, M['snow'], hair=.04)
 
 what = args[0]
@@ -251,9 +251,10 @@ if what == 'char':
         for k in map(int, os.environ.get('FR', '0 1 2 3 4 5 6 7').split()):
             pose(root, head, k, seed=i, clip=clip); sc.render.filepath = os.path.join(out, f'{i}_{clip}_{k}.png'); bpy.ops.render.render(write_still=True)
 elif what == 'set':
-    # Lower third: drifts of snow. Trees stand at the two sides so the middle stays clear for the words.
+    # Lower third: drifts of snow. Trees stand at the two sides so the middle stays clear for the words,
+    # and far enough back that a puppet always stands in front of them.
     random.seed(11); sc.render.resolution_x, sc.render.resolution_y = 1920, 1080; ground()
-    for x, y, s in ((-7.7, 6, 1.9), (-9.6, 10, 2.6), (-6.6, 12, 1.5), (7.6, 6.5, 2), (9.7, 10, 2.5), (6.8, 13, 1.4), (-13, 17, 3), (13.5, 18, 3.1), (-17, 44, 3.2), (-22, 40, 2.8), (17.5, 42, 2.8), (23, 45, 3.2)): pine(x, y, s)
+    for x, y, s in ((-12.4, 15.5, 3), (-15.2, 20, 3.9), (-9, 18.5, 2), (12.3, 16, 3.1), (15.3, 20, 3.8), (9.2, 19, 1.9), (-19, 27, 4), (19.5, 28, 4.1), (-17, 44, 3.2), (-22, 40, 2.8), (17.5, 42, 2.8), (23, 45, 3.2)): pine(x, y, s)
     lights(2.3, (0, 6, 1)); camera((0, -9.5, 2.3), (0, 6, 4.45), 34, 2.8, 16)
     sc.render.filepath = args[1]; bpy.ops.render.render(write_still=True)
 elif what == 'logo':
@@ -269,7 +270,7 @@ elif what == 'logo':
             o.data.materials.append(M['ink'] if back else m); bpy.ops.object.shade_smooth()
             if not back: fuzz(o, .03, 3000)
     word('HO', -2.2, .9, 2.3, -8, M['white']); word('HO', 1.6, 1.1, 2.3, 5, M['gold']); word('HUH?', -.1, -1.9, 3.3, -3, M['white'])
-    e = empty((0, 0, 0)); hat(e, M['green'], top=0, r=.5); e.location = (-3.45, -.3, 2.3); e.rotation_euler = (0, R(-20), 0); e.scale = (1.5, 1.5, 1.5)
+    e = empty((0, 0, 0)); hat(e, M['green'], top=0, r=.5); e.location = (-2.9, -.05, 2.62); e.rotation_euler = (0, R(7), 0); e.scale = (1.5, 1.5, 1.5)
     lights(2.2, (0, 0, 0)); camera((-.35, -30, .45), (-.35, 0, .45), 50); sc.camera.data.type = 'ORTHO'; sc.camera.data.ortho_scale = 12.6
     sc.render.filepath = args[1]; bpy.ops.render.render(write_still=True)
 else:
