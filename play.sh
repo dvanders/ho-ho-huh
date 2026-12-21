@@ -1,7 +1,7 @@
 #!/bin/sh
 # Start the game on this Mac and open it on the TV. Ctrl-C to stop.
-#   ./play.sh             default TV (c5)
-#   DEVICE=c2 ./play.sh   the other TV
+#   ./play.sh             default TV (c2)
+#   DEVICE=c5 ./play.sh   the other TV
 #   ./play.sh --no-tv     just the server
 . "$(dirname "$0")/common.sh"
 if [ "$1" != "--no-tv" ]; then

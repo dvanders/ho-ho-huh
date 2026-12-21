@@ -8,7 +8,7 @@ phones on the same Wi-Fi join by scanning the QR code.
 
 ## Play
 
-    ./play.sh              # start, and open it on the TV (DEVICE=c2 for the other one)
+    ./play.sh              # start, and open it on the TV (DEVICE=c5 for the other one)
 
 First player to join is the host and moves the game along; the TV remote works too (OK = next,
 left/right = pick a game, down = sound, back twice = leave). The Mac must stay on, plugged in, lid open.

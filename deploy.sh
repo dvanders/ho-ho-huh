@@ -1,5 +1,5 @@
 #!/bin/sh
-# Package the TV app and install it. Does not open it.   DEVICE=c2 ./deploy.sh
+# Package the TV app and install it. Does not open it.   DEVICE=c5 ./deploy.sh
 set -e
 . "$(dirname "$0")/common.sh"
 echo "window.GAME_URL = '$URL';" > app/config.js
