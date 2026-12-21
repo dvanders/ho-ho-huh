@@ -2,7 +2,7 @@
 const { execFile } = require('child_process');
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
 const C = require('./content.js');
-const PORT = +process.env.PORT || 8412, FAST = +process.env.FAST || 1; // FAST divides timers, for tests
+const PORT = +process.env.PORT || 8412, TTS = +process.env.TTS_PORT || PORT + 1, FAST = +process.env.FAST || 1; // FAST divides timers, for tests
 const MAX = 8, MODES = ['full', 'hear', 'say', 'flat', 'fix'];
 const lanIP = () => {
   const all = Object.entries(os.networkInterfaces()).flatMap(([n, a]) => a.filter(x => x.family === 'IPv4' && !x.internal).map(x => ({ n, ip: x.address })));
@@ -15,6 +15,8 @@ const draw = k => { if (!decks[k] || !decks[k].length) decks[k] = shuffle(C[k]);
 
 const players = new Map(); // secret id -> player
 const tvs = new Set();
+const SAVE = path.join(os.tmpdir(), 'hohohuh-players-' + PORT + '.json');
+const save = () => fs.writeFile(SAVE, JSON.stringify(list().map(p => ({ id: p.id, pid: p.pid, name: p.name, av: p.av }))), () => {});
 let nextPid = 1, choice = 'full', hostPid = null, timer = null, G = { phase: 'lobby' };
 
 const list = () => [...players.values()];
@@ -42,7 +44,7 @@ function nextRound() {
   if (G.ri + 1 >= G.plan.length) { G.phase = 'end'; return setTimer(0); }
   G.ri++; const mode = G.mode = G.plan[G.ri]; G.ans = new Map(); G.res = null; G.actor = null; G.entries = null;
   const x = draw(mode === 'flat' ? 'say' : mode);
-  if (mode === 'hear') G.q = { ctx: x[0], text: x[1], raw: x[2], ord: shuffle([0, 1, 2, 3]), good: x[3] };
+  if (mode === 'hear') G.q = { from: x[0], sent: x[1], text: x[2], raw: x[3], ord: shuffle([0, 1, 2, 3]), good: x[4] };
   else if (mode === 'fix') G.q = { text: x[0], mean: x[1], talk: x[2], good: x[3] };
   else {
     G.q = { text: x[0], raw: x[1], ord: shuffle([0, 1, 2]), m: Math.floor(Math.random() * 3) };
@@ -104,7 +106,7 @@ function view(p) { // what one screen may see; p is undefined for the TV
   Object.assign(v, { mode: G.mode, ri: G.ri, total: G.plan.length, actor: G.actor });
   if (G.phase === 'intro') return v;
   const q = G.q, shown = G.phase === 'reveal';
-  v.q = { ctx: q.ctx, text: q.text };
+  v.q = { from: q.from, sent: q.sent, text: q.text };
   if (G.mode === 'fix') v.q.mean = q.mean; else if (G.phase !== 'act') v.q.opts = q.ord.map(k => ({ k, t: q.raw[k] }));
   if (p && p.pid === G.actor) v.secret = q.raw[q.m];
   if (G.phase === 'vote') v.entries = G.entries.map((e, i) => ({ i, text: e.text, mine: !!p && e.pid === p.pid }));
@@ -130,13 +132,13 @@ function act(b) {
       if (list().length >= MAX) { const gone = list().find(q => !on(q)); if (!gone || G.phase !== 'lobby') return { error: 'The sleigh is full (8 players).' }; players.delete(gone.id); }
       p = { id: crypto.randomUUID(), pid: nextPid++, score: 0, log: [], conns: new Set() }; players.set(p.id, p);
     }
-    p.name = name; p.av = int(b.av, 8) ? b.av : 0; push(); return { id: p.id };
+    p.name = name; p.av = int(b.av, 8) ? b.av : 0; save(); push(); return { id: p.id };
   }
   const p = players.get(b.id), boss = b.tv === true || isHost(p);
   if (!p && !boss) return { error: 'gone' };
   if (boss) {
     if (b.a === 'choice' && G.phase === 'lobby' && MODES.includes(b.v)) choice = b.v;
-    if (b.a === 'kick' && G.phase === 'lobby') { const q = byPid(b.pid); if (q && q !== p) { players.delete(q.id); for (const r of q.conns) r.end(); } }
+    if (b.a === 'kick' && G.phase === 'lobby') { const q = byPid(b.pid); if (q && q !== p) { players.delete(q.id); for (const r of q.conns) r.end(); save(); } }
     if (b.a === 'start' && G.phase === 'lobby') start();
     // ph and ri say which screen the button was pressed on, so a double tap can't skip two
     else if (b.a === 'next' && b.ph === G.phase && (b.ri === undefined || b.ri === G.ri)) {
@@ -149,7 +151,7 @@ function act(b) {
   if (p && b.ri === G.ri) {
     if (b.a === 'said' && G.phase === 'act' && p.pid === G.actor) { G.phase = 'answer'; setTimer(0); }
     if (b.a === 'answer' && G.phase === 'answer' && p.pid !== G.actor && int(b.me, G.q.raw.length)) {
-      if (G.mode === 'hear' ? int(b.most, 4) : int(b.sure, 3)) G.ans.set(p.pid, { me: b.me, most: b.most, sure: b.sure });
+      if (G.mode === 'hear' || int(b.sure, 3)) G.ans.set(p.pid, { me: b.me, most: b.most, sure: b.sure });
     }
     if (b.a === 'write' && G.phase === 'write') { const t = clean(b.text, 90); if (t) G.ans.set(p.pid, t); }
     if (b.a === 'vote' && G.phase === 'vote' && int(b.best, G.entries.length) && G.entries[b.best].pid !== p.pid) G.ans.set(p.pid, { best: b.best, down: int(b.down, G.entries.length) && b.down !== b.best ? b.down : -1 });
@@ -158,18 +160,21 @@ function act(b) {
   push(); return { ok: 1 };
 }
 
+try { if (Date.now() - fs.statSync(SAVE).mtimeMs < 6 * 3600e3) for (const p of JSON.parse(fs.readFileSync(SAVE))) { players.set(p.id, { ...p, score: 0, log: [], conns: new Set() }); nextPid = Math.max(nextPid, p.pid + 1); } } catch (e) {}
+
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png' };
 const PUB = path.join(__dirname, 'public');
 http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
   if (u.pathname === '/ping') { res.writeHead(200, { 'Access-Control-Allow-Origin': '*' }); return res.end('ho ho huh'); }
-  if (u.pathname === '/say') { // the host voice: macOS 'say', cached per sentence
+  if (u.pathname === '/say') { // the host voice: Kokoro if voice/tts.py is running, else macOS 'say'; cached per sentence
     const t = clean(u.searchParams.get('t'), 500); if (!t) { res.writeHead(404); return res.end(); }
-    const f = path.join(os.tmpdir(), 'hohohuh-' + crypto.createHash('sha1').update((process.env.VOICE || '') + t).digest('hex'));
-    const out = () => fs.readFile(f + '.m4a', (e, d) => { if (e) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'Content-Type': 'audio/mp4', 'Cache-Control': 'max-age=3600' }); res.end(d); });
-    if (fs.existsSync(f + '.m4a')) return out();
-    fs.writeFileSync(f + '.txt', t);
-    return execFile('say', [...(process.env.VOICE ? ['-v', process.env.VOICE] : []), '-r', '185', '-f', f + '.txt', '-o', f + '.m4a', '--file-format=m4af', '--data-format=aac'], out);
+    const f = path.join(os.tmpdir(), 'hohohuh-' + crypto.createHash('sha1').update(t).digest('hex'));
+    const out = (file, type) => fs.readFile(file, (e, d) => { if (e) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'max-age=3600' }); res.end(d); });
+    const mac = () => { if (fs.existsSync(f + '.m4a')) return out(f + '.m4a', 'audio/mp4'); fs.writeFileSync(f + '.txt', t); execFile('say', ['-r', '185', '-f', f + '.txt', '-o', f + '.m4a', '--file-format=m4af', '--data-format=aac'], () => out(f + '.m4a', 'audio/mp4')); };
+    if (fs.existsSync(f + '.wav')) return out(f + '.wav', 'audio/wav');
+    return void fetch(`http://127.0.0.1:${TTS}/?t=${encodeURIComponent(t)}`, { signal: AbortSignal.timeout(15000) }).then(r => r.ok ? r.arrayBuffer() : Promise.reject())
+      .then(b => fs.writeFile(f + '.wav', Buffer.from(b), () => out(f + '.wav', 'audio/wav'))).catch(mac);
   }
   if (u.pathname === '/events') {
     const p = players.get(u.searchParams.get('id')), tv = u.searchParams.get('tv');

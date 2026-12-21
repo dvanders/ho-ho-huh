@@ -1,18 +1,18 @@
 // All the words in the game. Edit freely, then restart the server.
-// hear: [situation, sentence, four readings from warmest to coldest, a clearer version]
+// hear: [who the chat is with, what you texted (or null), their reply, four readings from warmest to coldest, a clearer reply]
 exports.hear = [
-  ["You post a photo of your tree. Someone replies:", "That's a lot of lights.", ["Wow, it's gorgeous!", "I counted. There are many.", "Isn't that a bit much?", "Show-off."], "I love how bright it is!"],
-  ["You say you'll arrive at six. The reply:", "OK.", ["Perfect, see you then!", "Got it.", "I was hoping for earlier.", "I'm annoyed with you."], "Six is great. Can't wait!"],
-  ["You're cooking Christmas dinner. Someone looks in:", "Do you need help?", ["I'd love to join in!", "Just checking.", "It's running late, isn't it?", "You're doing it wrong."], "I'm free. Give me a job!"],
-  ["You unwrap their present. They say:", "You can return it.", ["I want you to have something you love.", "The receipt's in the box.", "You don't look happy with it.", "I knew you'd complain."], "I hope you like it! If the size is off, the receipt's in the box."],
-  ["The day before Christmas, a text arrives:", "Are you still coming?", ["I can't wait to see you!", "I'm counting chairs.", "You often cancel.", "I'd rather you didn't."], "I'm counting chairs. Still coming? Hope so!"],
-  ["You bring a dessert. Someone says:", "Oh, you made it yourself.", ["I'm impressed!", "I noticed it's homemade.", "I can tell.", "You should have bought one."], "You made this? I want the recipe!"],
-  ["You sleep in on the 25th. You come downstairs:", "Good morning. Finally.", ["Yay, now we can start!", "We've been up a while.", "We've all been waiting.", "You're so lazy."], "Morning! We saved you pancakes."],
-  ["You ask what they want for Christmas:", "Don't get me anything.", ["Seeing you is enough.", "I truly don't need a thing.", "Get me something. Surprise me.", "You always get it wrong."], "I mean it, no gift. Come for a walk with me instead."],
-  ["After dinner, in the family chat:", "Who's doing the dishes?", ["I'll wash if someone dries!", "Just making a plan.", "Not me again, please.", "None of you ever help."], "I'll wash. Can someone dry?"],
-  ["You put on some Christmas music. Someone says:", "Is this the same song?", ["I love this one!", "I honestly can't tell.", "We've heard it six times.", "Turn it off."], "Could we have something new after this one?"],
-  ["You leave the party early. They say:", "Leaving already?", ["I'll miss you!", "What time is it?", "You only just got here.", "You never make an effort."], "I'm so glad you came. Get home safe!"],
-  ["Nine o'clock at night. A text:", "We need to talk about Christmas.", ["I have a fun idea!", "We need to pick a time.", "I'm not happy with the plan.", "You're in trouble."], "Can we pick a time for Christmas dinner? Nothing bad!"]
+  ["Aunt Carol", "Look at our tree!", "That's a lot of lights.", ["Wow, it's gorgeous!", "I counted. There are many.", "Isn't that a bit much?", "Show-off."], "I love how bright it is!"],
+  ["Mom", "We'll be there at six!", "OK.", ["Perfect, see you then!", "Got it.", "I was hoping for earlier.", "I'm annoyed with you."], "Six is great. Can't wait!"],
+  ["Your brother", "I'm cooking Christmas dinner this year.", "Do you need help?", ["I'd love to join in!", "Just checking.", "You can't manage it alone.", "You'll do it wrong."], "I'm free that day. Give me a job!"],
+  ["Grandma", "Thank you for the sweater!", "You can return it.", ["I want you to have something you love.", "The receipt's in the box.", "You don't sound happy with it.", "I knew you'd complain."], "So glad you like it! If the size is off, the receipt's in the box."],
+  ["Dad", "Crazy week at work. See you on the 25th.", "Are you still coming?", ["I can't wait to see you!", "I'm counting chairs.", "You often cancel.", "I'd rather you didn't."], "I'm counting chairs. Still coming? Hope so!"],
+  ["Your sister", "I'm bringing dessert. I baked a cake!", "Oh, you made it yourself.", ["I'm impressed!", "I noticed it's homemade.", "I'm a little worried.", "You should have bought one."], "You baked? I can't wait to try it!"],
+  ["Family chat", "Just woke up. Coming down now.", "Good morning. Finally.", ["Yay, now we can start!", "We've been up a while.", "We've all been waiting.", "You're so lazy."], "Morning! We saved you pancakes."],
+  ["Your partner", "What do you want for Christmas?", "Don't get me anything.", ["Being with you is enough.", "I truly don't need a thing.", "Get me something. Surprise me.", "You always get it wrong."], "I mean it, no gift. Come for a walk with me instead."],
+  ["Family chat", "Dinner was amazing. Thank you!", "Who's doing the dishes?", ["I'll wash if someone dries!", "Just making a plan.", "Not me again, please.", "None of you ever help."], "I'll wash. Can someone dry?"],
+  ["Your cousin", "I made a Christmas playlist for tomorrow.", "Is it the same one as last year?", ["I loved that one!", "I honestly can't remember.", "We've heard it a lot.", "Please don't play it."], "Fun! Could we add a few new songs this year?"],
+  ["Uncle Joe", "Heading home now. Thanks for having us!", "Leaving already?", ["I'll miss you!", "What time is it?", "You only just got here.", "You never make an effort."], "So glad you came. Get home safe!"],
+  ["Mom", null, "We need to talk about Christmas.", ["I have a fun idea!", "We need to pick a time.", "I'm not happy with the plan.", "You're in trouble."], "Can we pick a time for Christmas dinner? Nothing bad!"]
 ];
 // say: [sentence, [warm, plain, annoyed]]. Used both with feeling and deadpan.
 exports.say = [

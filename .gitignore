@@ -1,3 +1,5 @@
 build/
 app/config.js
 .DS_Store
+voice/*.onnx
+voice/*.bin
