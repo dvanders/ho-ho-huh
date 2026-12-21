@@ -99,7 +99,7 @@ exports.later = {
   "You remembered.": "I felt hurt when my birthday and our anniversary slipped by. They mean a lot to me. Could we put them on our shared calendar?",
   "Is that the last cookie?": "I was sad that I baked those cookies and only got one. Next time, could we set a few aside for the baker?",
   "Nice tree.": "I got nervous seeing how dry the tree was. Dry trees worry me. Want to go pick one together next year?",
-  "You're sitting there?": "I got annoyed when I lost my chair. It's much easier on my back. Next time, could I leave my sweater on it to save it?",
+  "You're sitting there?": "I got annoyed when I lost my spot on the couch. Next time, could I leave my blanket there to save it?",
   "Look who's here.": "When you're an hour late, dinner goes cold and I feel unimportant. Could you text if you're running late?",
   "I'll just do it.": "I asked three times and felt ignored. Could you answer when I ask, even if it's 'in ten minutes'?",
   "You shouldn't have.": "The drum kit was generous, and I felt overwhelmed by how loud it is. Could you check with us before buying loud gifts?",
