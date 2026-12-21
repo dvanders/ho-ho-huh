@@ -193,3 +193,8 @@ exports.tips = [
   "If you're not upset, say so.",
   "Hard talks go better later, when everyone is calm."
 ];
+
+// more.js holds a second, larger batch in the same formats
+const M = require('./more.js');
+for (const k of ['hear', 'say', 'fix', 'ask', 'when']) exports[k] = exports[k].concat(M[k]);
+Object.assign(exports.later, M.later);
