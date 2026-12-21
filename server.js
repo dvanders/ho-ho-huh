@@ -42,7 +42,12 @@ function start() {
 }
 function nextRound() {
   if (G.ri + 1 >= G.plan.length) { G.phase = 'end'; return setTimer(0); }
+  const prev = G.q, was = G.actor;
   G.ri++; const mode = G.mode = G.plan[G.ri]; G.ans = new Map(); G.res = null; G.actor = null; G.entries = null;
+  if (mode === 'later') { // same machinery as the rewriting round, without the elf
+    G.mode = 'fix'; G.q = { later: true, who: was, text: prev.text, mean: prev.scenes[prev.m], talk: null, good: prev.m === 2 ? C.later[prev.text] : null };
+    G.phase = 'write'; return setTimer(0);
+  }
   const x = draw(mode === 'flat' ? 'say' : mode);
   if (mode === 'hear') G.q = { from: x[0], sent: x[1], text: x[2], raw: x[3], ord: shuffle([0, 1, 2, 3]), good: x[4] };
   else if (mode === 'fix') G.q = { text: x[0], mean: x[1], talk: x[2], good: x[3] };
@@ -68,7 +73,7 @@ function maybeDone() {
   G.phase === 'write' ? toVote() : reveal();
 }
 function toVote() {
-  G.entries = shuffle([...[...G.ans].map(([pid, text]) => ({ pid, text })), { pid: 0, text: G.q.talk }]).map(e => ({ ...e, best: 0, down: 0 }));
+  G.entries = shuffle([...[...G.ans].map(([pid, text]) => ({ pid, text })), ...(G.q.talk ? [{ pid: 0, text: G.q.talk }] : [])]).map(e => ({ ...e, best: 0, down: 0 }));
   G.ans = new Map();
   if (G.entries.length < 2) return reveal();
   G.phase = 'vote'; setTimer(0);
@@ -92,7 +97,7 @@ function reveal() {
       const p = byPid(pid); if (p) p.log.push({ t: 'say', hit, sure: x.sure, k: x.me, m: G.q.m });
     }
     r.ok = ok; r.n = a.length; G.stat[G.mode][0] += ok; G.stat[G.mode][1] += a.length;
-    give(G.actor, 50 * (G.mode === 'say' ? ok : a.length - ok)); // with feeling: be understood. Deadpan: give nothing away.
+    if (G.mode === 'flat' && G.q.m !== 1) G.plan.splice(G.ri + 1, 0, 'later'); // a feeling was hidden: next, how to say it at a better time
   }
   G.phase = 'reveal'; setTimer(0);
 }
@@ -107,7 +112,7 @@ function view(p) { // what one screen may see; p is undefined for the TV
   if (G.phase === 'intro') return v;
   const q = G.q, shown = G.phase === 'reveal';
   v.q = { from: q.from, sent: q.sent, text: q.text };
-  if (G.mode === 'fix') v.q.mean = q.mean; else if (G.phase !== 'act') v.q.opts = q.ord.map(k => ({ k, t: q.raw[k] }));
+  if (G.mode === 'fix') { v.q.mean = q.mean; v.q.later = q.later; v.q.who = q.who; } else if (G.phase !== 'act') v.q.opts = q.ord.map(k => ({ k, t: q.raw[k] }));
   if (p && p.pid === G.actor) { v.secret = q.raw[q.m]; v.scene = q.scenes[q.m]; }
   if (G.phase === 'vote') v.entries = G.entries.map((e, i) => ({ i, text: e.text, mine: !!p && e.pid === p.pid }));
   if (shown) {

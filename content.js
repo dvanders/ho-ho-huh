@@ -1,18 +1,18 @@
 // All the words in the game. Edit freely, then restart the server.
-// hear: [who the chat is with, what you texted (or null), their reply, four readings from warmest to coldest, a clearer reply]
+// hear: [who the chat is with, what you texted (or null), their reply, four readings from warmest to coldest, three clear replies: kind, just information, not happy]
 exports.hear = [
-  ["Aunt Carol", "Look at our tree!", "That's a lot of lights.", ["Wow, it's gorgeous!", "I counted. There are many.", "Isn't that a bit much?", "Show-off."], "I love how bright it is!"],
-  ["Mom", "We'll be there at six!", "OK.", ["Perfect, see you then!", "Got it.", "I was hoping for earlier.", "I'm annoyed with you."], "Six is great. Can't wait!"],
-  ["Your brother", "I'm cooking Christmas dinner this year.", "Do you need help?", ["I'd love to join in!", "Just checking.", "You can't manage it alone.", "You'll do it wrong."], "I'm free that day. Give me a job!"],
-  ["Grandma", "Thank you for the sweater!", "You can return it.", ["I want you to have something you love.", "The receipt's in the box.", "You don't sound happy with it.", "I knew you'd complain."], "So glad you like it! If the size is off, the receipt's in the box."],
-  ["Dad", "Crazy week at work. See you on the 25th.", "Are you still coming?", ["I can't wait to see you!", "I'm counting chairs.", "You often cancel.", "I'd rather you didn't."], "I'm counting chairs. Still coming? Hope so!"],
-  ["Your sister", "I'm bringing dessert. I baked a cake!", "Oh, you made it yourself.", ["I'm impressed!", "I noticed it's homemade.", "I'm a little worried.", "You should have bought one."], "You baked? I can't wait to try it!"],
-  ["Family chat", "Just woke up. Coming down now.", "Good morning. Finally.", ["Yay, now we can start!", "We've been up a while.", "We've all been waiting.", "You're so lazy."], "Morning! We saved you pancakes."],
-  ["Your partner", "What do you want for Christmas?", "Don't get me anything.", ["Being with you is enough.", "I truly don't need a thing.", "Get me something. Surprise me.", "You always get it wrong."], "I mean it, no gift. Come for a walk with me instead."],
-  ["Family chat", "Dinner was amazing. Thank you!", "Who's doing the dishes?", ["I'll wash if someone dries!", "Just making a plan.", "Not me again, please.", "None of you ever help."], "I'll wash. Can someone dry?"],
-  ["Your cousin", "I made a Christmas playlist for tomorrow.", "Is it the same one as last year?", ["I loved that one!", "I honestly can't remember.", "We've heard it a lot.", "Please don't play it."], "Fun! Could we add a few new songs this year?"],
-  ["Uncle Joe", "Heading home now. Thanks for having us!", "Leaving already?", ["I'll miss you!", "What time is it?", "You only just got here.", "You never make an effort."], "So glad you came. Get home safe!"],
-  ["Mom", null, "We need to talk about Christmas.", ["I have a fun idea!", "We need to pick a time.", "I'm not happy with the plan.", "You're in trouble."], "Can we pick a time for Christmas dinner? Nothing bad!"]
+  ["Aunt Carol", "Look at our tree!", "That's a lot of lights.", ["Wow, it's gorgeous!", "I counted. There are many.", "Isn't that a bit much?", "Show-off."], ["I love how bright it is!", "How many strings is that? I want to buy some too.", "It's a bit bright for me. Could we dim them during dinner?"]],
+  ["Mom", "We'll be there at six!", "OK.", ["Perfect, see you then!", "Got it.", "I was hoping for earlier.", "I'm annoyed with you."], ["Six is great. Can't wait!", "Got it, six. I'll plan dinner for then.", "I was hoping for earlier. Could you make it by four?"]],
+  ["Your brother", "I'm cooking Christmas dinner this year.", "Do you need help?", ["I'd love to join in!", "Just checking.", "You can't manage it alone.", "You'll do it wrong."], ["I'm free that day. Give me a job!", "Tell me if you want help. Either way is fine.", "I worry it's a lot for one person. Can I make two of the dishes?"]],
+  ["Grandma", "Thank you for the sweater!", "You can return it.", ["I want you to have something you love.", "The receipt's in the box.", "You don't sound happy with it.", "I knew you'd complain."], ["So glad you like it! If the size is off, the receipt's in the box.", "The receipt is in the box, in case you need it.", "I wasn't sure you liked it. Tell me honestly, I won't mind."]],
+  ["Dad", "Crazy week at work. See you on the 25th.", "Are you still coming?", ["I can't wait to see you!", "I'm counting chairs.", "You often cancel.", "I'd rather you didn't."], ["I can't wait to see you! Still on for the 25th?", "I'm counting chairs. Are you coming on the 25th?", "You've cancelled before, and it hurt. Please tell me for sure."]],
+  ["Your sister", "I'm bringing dessert. I baked a cake!", "Oh, you made it yourself.", ["I'm impressed!", "I noticed it's homemade.", "I'm a little worried.", "You should have bought one."], ["You baked? I can't wait to try it!", "Good to know it's homemade. I'll skip buying one.", "I'm a bit nervous after last year's cake. Could we have a backup?"]],
+  ["Family chat", "Just woke up. Coming down now.", "Good morning. Finally.", ["Yay, now we can start!", "We've been up a while.", "We've all been waiting.", "You're so lazy."], ["Morning! We saved you pancakes.", "Morning. We start presents at nine.", "We've been waiting an hour. Please come down now."]],
+  ["Your partner", "What do you want for Christmas?", "Don't get me anything.", ["Being with you is enough.", "I truly don't need a thing.", "Get me something. Surprise me.", "You always get it wrong."], ["I mean it, no gift. Come for a walk with me instead.", "I truly need nothing this year.", "Last year's gift felt rushed, and that stung. I'd rather have none."]],
+  ["Family chat", "Dinner was amazing. Thank you!", "Who's doing the dishes?", ["I'll wash if someone dries!", "Just making a plan.", "Not me again, please.", "None of you ever help."], ["I'll wash. Can someone dry?", "We need two people for dishes. Who's in?", "I did them the last two nights. I'd like someone else to do them tonight."]],
+  ["Your cousin", "I made a Christmas playlist for tomorrow.", "Is it the same one as last year?", ["I loved that one!", "I honestly can't remember.", "We've heard it a lot.", "Please don't play it."], ["Fun! Could we add a few new songs?", "Is it last year's list or a new one? Just curious.", "I got tired of last year's list. Can I add some songs?"]],
+  ["Uncle Joe", "Heading home now. Thanks for having us!", "Leaving already?", ["I'll miss you!", "What time is it?", "You only just got here.", "You never make an effort."], ["So glad you came. Get home safe!", "Oh, is it that late? What time is it?", "I'm sad you're going so soon. Could you stay longer next time?"]],
+  ["Mom", null, "We need to talk about Christmas.", ["I have a fun idea!", "We need to pick a time.", "I'm not happy with the plan.", "You're in trouble."], ["I have a fun idea for Christmas! Call me?", "Can we pick a time for Christmas dinner? Nothing bad.", "I'm not happy with the Christmas plan. Can we talk tomorrow?"]]
 ];
 // say: [sentence, [warm, plain, annoyed], [the little story the speaker imagines for each one]]. Used with feeling and as a robot.
 exports.say = [
@@ -49,6 +49,25 @@ exports.say = [
   ["We should do this again.", ["Best Christmas ever!", "Let's pick a date.", "Let's never do this again."],
     ["It's the best day you've had all year. You are glowing.", "It was fine, and you like to plan ahead. You feel neutral.", "Burnt food, two arguments, and the dog was sick. You mean the opposite."]]
 ];
+// later: what the speaker could say a week later, at a calm moment, if their story was the unhappy one
+exports.later = {
+  "You're wearing that sweater.": "For photos, could you wear the blue one? I'd love us all to look our best.",
+  "Did you wrap this yourself?": "I care more about the gift than the paper. But I'd love to wrap together next year.",
+  "There's more turkey.": "I worked hard on dinner and felt hurt when people filled up on chips. Could we hold the snacks next year?",
+  "You remembered.": "It means a lot when you remember on the day. Could you set a reminder next year?",
+  "Is that the last cookie?": "I baked those and only got one. Next time, could you save me a few?",
+  "Nice tree.": "Honestly, the tree looked thirsty this year. Want help picking one next time?",
+  "You're sitting there?": "I felt put out when my seat was taken. Next time I'll say I'm saving it. Okay?",
+  "Look who's here.": "When you're an hour late, dinner goes cold and I feel unimportant. Could you text if you're running late?",
+  "I'll just do it.": "I asked three times and felt ignored. Could you answer when I ask, even if it's 'in ten minutes'?",
+  "You shouldn't have.": "The drum kit was generous, but it's too loud for our house. Could you check with us before big gifts?",
+  "Another board game?": "I love games, but after two hours I'm done. Next time, can I bow out without anyone minding?",
+  "You're up early.": "Early mornings are hard for me and the baby. Could you tiptoe until seven?",
+  "Are you going to finish that?": "There wasn't enough to go round. Next time, could we all take a small first helping?",
+  "So that's the plan.": "Three houses in one day wears me out. Could we do two this year?",
+  "You got me socks.": "I love that you always think of me. Next year, could I pick something from a list?",
+  "We should do this again.": "That day was rough for me. Can we talk about what would make next year easier?"
+};
 // fix: [what slipped out, what you really mean, the elf's patronizing version, a clear and kind one]
 exports.fix = [
   ["Fine, I'll do everything myself.", "I'd like someone to set the table.", "Tables don't set themselves, do they?", "Could someone set the table? My hands are full."],
