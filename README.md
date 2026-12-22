@@ -10,44 +10,67 @@ There are no points and no winner.
 
 ![The eight characters](docs/cast.jpg)
 
-## What you need
+## Two ways to run it
 
-- A Mac with [Node.js](https://nodejs.org) 18 or newer. The game server has no dependencies.
-- A big screen. Either an LG webOS TV in Developer Mode, or any computer browser showing `/tv` full screen.
-- Phones on the same Wi-Fi. Nothing to install: they scan the QR code on the screen.
+| | On Cloudflare | On a Mac |
+|---|---|---|
+| You need | A free Cloudflare account | A Mac that stays on while you play |
+| Phones | Can join from anywhere | Must be on the same Wi-Fi |
+| Voice | Cloudflare's, with a daily limit | Runs on the Mac, no limit |
 
-## Play
+Either way you need [Node.js](https://nodejs.org) and a big screen: any computer browser shown full screen, or an
+LG webOS TV. (Wrangler, Cloudflare's tool, needs Node 22 or newer; the Mac server needs 18 or newer.) Players
+install nothing: they scan the QR code on the screen with their phones.
 
-On any screen:
+First get the code:
+
+    git clone https://github.com/dvanders/ho-ho-huh.git
+    cd ho-ho-huh
+
+### On Cloudflare
+
+    cd cloud
+    npx wrangler login       # opens a browser to sign in to Cloudflare
+    npx wrangler deploy      # prints your game's address
+
+Open that address with `/tv` on the end (`https://<your address>/tv`) on the big screen.
+
+Each screen gets its own room with a five-letter code, which is inside the QR code. Only that screen and the
+host's phone can move the game along.
+
+What it stores: names and answers are kept with the room and wiped within about two days of the last screen
+leaving. Every sentence the host reads aloud, including ones players write, is sent to Cloudflare's Workers AI to be
+turned into speech, and the recording is kept until it has gone two weeks unused. The voice is limited to about the
+free daily allowance; past that the game goes on without a voice until the next day. Anyone who has your address can
+open a room and use up that allowance.
+
+### On a Mac
 
     ./play.sh --no-tv
 
-Then open the `TV:` address it prints in a browser on the big screen, and press the up arrow once so the
-browser lets the game speak. The arrow keys and Enter stand in for the TV remote.
+Then open the `TV:` address it prints on the big screen. The server has no dependencies. The voice is better with
+one extra download: see [The voice](#the-voice).
 
-On an LG TV: put the TV in Developer Mode, install LG's
+### In a browser
+
+Press the up arrow once so the browser lets the game speak. The arrow keys and Enter stand in for the TV remote.
+
+### On an LG TV
+
+Put the TV in Developer Mode, install LG's
 [webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-installation) (`npm i -g @webos-tools/cli`)
-and register the TV with `ares-setup-device`. Then:
+and register the TV with `ares-setup-device`. The scripts below need a Mac. They install a small launcher app:
 
-    DEVICE=<the name you gave the TV> ./play.sh
+    DEVICE=<the name you gave the TV> ./play.sh                                # game on this Mac
+    DEVICE=<the name you gave the TV> GAME_URL=https://<your address> ./deploy.sh   # game on Cloudflare
 
-This installs a small launcher app on the TV and opens the game in it.
+The first one also opens the game. After the second, open "Ho Ho Huh?" from the TV's apps.
 
-The first player to join is the host and moves the game along. The TV remote works too: OK = next
-(press twice to skip a round in progress), left/right = pick a game, up = repeat the voice, down = sound,
-back twice = leave. The Mac must stay on while you play.
+## Play
 
-## Run it on Cloudflare instead
-
-The game also runs as a Cloudflare Worker, so no computer has to stay on, and phones can join from anywhere:
-
-    cd cloud && npx wrangler deploy
-    GAME_URL=https://<your worker's address> ./deploy.sh      # point the TV app at it
-
-Each TV gets its own room with a five-letter code, which is inside the QR code. Only that TV and the host's
-phone can move the game along. Names and answers are kept with the room and wiped within about two days of the last
-screen leaving. The voice is a Workers AI one, limited to about the free daily allowance; past that the game
-goes on without a voice until the next day. Sentences it has spoken are kept for two weeks.
+You need at least two players. The first to join is the host and moves the game along. The TV remote works too:
+OK = next (press twice to skip a round in progress), left/right = pick a game, up = repeat the voice, down = sound,
+back twice = leave.
 
 ## Games
 
@@ -64,19 +87,20 @@ goes on without a voice until the next day. Sentences it has spoken are kept for
 
 ## Change it
 
-- **Sentences and situations** are in `content.js`, `more.js`, `stories.js` and `context.js`. A simulated
-  game needs no TV: start the server and join from a few browser tabs.
+- **Sentences and situations** are in `content.js`, `more.js`, `stories.js` and `context.js`. To try a change
+  without a TV or phones, start the server, open `/tv` in one browser tab and join as players from others (use private
+  windows or different browsers, so each counts as a separate player).
 - **Rules** are in `game.js`, shared by `server.js` (on a Mac) and `cloud/worker.js` (on Cloudflare).
-- **Screens** are plain HTML and JavaScript in `public/`. The TV page is written for the browser in
-  webOS 22 (Chromium 87).
+- **Screens** are plain HTML and JavaScript in `public/`. The TV page sticks to
+  what the webOS 22 browser (Chromium 87) understands; it has been tested on one LG TV, whose browser is Chromium 132.
 - **Pictures.** The puppets, the snowy set and the title are built by a Blender script, `art/puppets.py`,
   and packed by `art/build.sh` (needs Blender 5, ImageMagick and `cwebp`). Each puppet is a strip of
   eight frames for each action (idle, walk, cheer, wave, think); `public/puppets.js` moves them, like stop motion. The characters are original.
 
 ## The voice
 
-The host speaks with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), a neural voice that runs on
-the Mac (needs [`uv`](https://docs.astral.sh/uv/)). To set it up, download `kokoro-v1.0.onnx` and
+On a Mac, the host speaks with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), a neural voice that runs
+locally (needs [`uv`](https://docs.astral.sh/uv/)). To set it up, download `kokoro-v1.0.onnx` and
 `voices-v1.0.bin` from that project's "model-files-v1.0" release into `voice/`. Without them the
 Mac's built-in voice is used. `VOICE=am_michael ./play.sh` picks another voice.
 
