@@ -1,5 +1,8 @@
 // The TV screen. Keep to what LG's webOS 22 browser (Chromium 87) understands.
 const $ = id => document.getElementById(id);
+// Everything is laid out for 1920x1080, like the TV. Any other window shows the same picture, scaled to fit.
+function fit() { const w = innerWidth, h = innerHeight, k = Math.min(w / 1920, h / 1080); document.body.style.transform = k === 1 && w === 1920 ? '' : `translate(${(w - 1920 * k) / 2}px,${(h - 1080 * k) / 2}px) scale(${k})`; }
+addEventListener('resize', fit); fit();
 let s = null, last = '', end = 0, seenPhase = '', known = 0, leaving = 0, since = 0, nudged = 0, names = '';
 $('flakes').innerHTML = Array.from({ length: 26 }, (_, i) => { const z = 8 + (i * 7) % 16; return `<i class="flake" style="left:${(i * 197) % 1900}px;width:${z}px;height:${z}px;animation-duration:${9 + (i * 5) % 11}s;animation-timing-function:steps(${(9 + (i * 5) % 11) * 10});animation-delay:-${(i * 3) % 17}s"></i>`; }).join('');
 

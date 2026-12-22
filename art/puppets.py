@@ -251,11 +251,11 @@ if what == 'char':
         for k in map(int, os.environ.get('FR', '0 1 2 3 4 5 6 7').split()):
             pose(root, head, k, seed=i, clip=clip); sc.render.filepath = os.path.join(out, f'{i}_{clip}_{k}.png'); bpy.ops.render.render(write_still=True)
 elif what == 'set':
-    # Lower third: drifts of snow. Trees stand at the two sides so the middle stays clear for the words,
-    # and far enough back that a puppet always stands in front of them.
+    # Lower quarter: drifts of snow, where the puppets stand. The trees stand along the horizon, above the puppets'
+    # heads, so no puppet is ever in front of one; and at the two sides, so the middle stays clear for the words.
     random.seed(11); sc.render.resolution_x, sc.render.resolution_y = 1920, 1080; ground()
-    for x, y, s in ((-12.4, 15.5, 3), (-15.2, 20, 3.9), (-9, 18.5, 2), (12.3, 16, 3.1), (15.3, 20, 3.8), (9.2, 19, 1.9), (-19, 27, 4), (19.5, 28, 4.1), (-17, 44, 3.2), (-22, 40, 2.8), (17.5, 42, 2.8), (23, 45, 3.2)): pine(x, y, s)
-    lights(2.3, (0, 6, 1)); camera((0, -9.5, 2.3), (0, 6, 4.45), 34, 2.8, 16)
+    for x, y, s in ((-19.6, 31, 4.6), (-14.2, 33, 3), (-17.6, 36, 3.7), (-23.5, 36, 5), (-11.4, 37, 2.1), (19.8, 31, 4.5), (14.6, 33, 2.9), (17.8, 36, 3.8), (23.6, 36, 5), (11.8, 37, 2)): pine(x, y, s)
+    lights(2.3, (0, 6, 1)); camera((0, -9.5, 2.3), (0, 6, 4.07), 34, 4, 38)
     sc.render.filepath = args[1]; bpy.ops.render.render(write_still=True)
 elif what == 'logo':
     # The title as padded felt letters stitched on a dark felt backing, with an elf hat on the first letter.
