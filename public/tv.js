@@ -161,7 +161,7 @@ async function open() {
     if (a && a.ok) { try { localStorage.setItem('hhh.room', JSON.stringify(o)); } catch (e) {} break; }
     if (a) { try { localStorage.removeItem('hhh.room'); } catch (e) {} } else { say('Looking for the game…'); await new Promise(r => setTimeout(r, 3000)); i--; }
   }
-  say(''); es = new EventSource('/events?' + room + 'tv=1'); es.onmessage = heard; es.onerror = () => { say('Lost the game. Trying again…'); if (es.readyState === 2) setTimeout(open, 3000); };
+  say(''); es = new EventSource('/events?' + room + 'tv=1'); es.onmessage = heard; keepUp(es, room, open); es.onerror = () => { say('Lost the game. Trying again…'); if (es.readyState === 2) setTimeout(open, 3000); };
 }
 const heard = e => { s = JSON.parse(e.data); if (s.players.some(p => p.on)) quietAt = Date.now(); if (s.left !== null) end = Date.now() + s.left; if ($('msg').textContent.startsWith('Lost')) say(''); draw(); };
 open();

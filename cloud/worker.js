@@ -7,7 +7,7 @@ const DAY = 864e5;
 
 export class Room extends DurableObject {
   constructor(ctx, env) {
-    super(ctx, env);
+    super(ctx, env); this.boot = crypto.randomUUID(); // tells screens which copy of the room they are on
     ctx.blockConcurrencyWhile(async () => {
       this.key = await ctx.storage.get('key'); this.url = await ctx.storage.get('url');
       this.game = newGame({ base: () => this.url, save: o => { this.ctx.storage.put('game', o); } });
@@ -24,6 +24,7 @@ export class Room extends DurableObject {
       await this.ctx.storage.setAlarm(Date.now() + DAY); return json({ ok: 1 });
     }
     if (u.pathname === '/check') return json({ tv });
+    if (u.pathname === '/boot') return new Response(this.boot, { headers: { 'Cache-Control': 'no-store' } });
     if (!this.key) return u.pathname === '/do' ? json({ error: 'No game with that code. Check the TV.' }) : new Response(null, { status: 204 });
     if (u.pathname === '/do') {
       const t = await req.text(); if (t.length > 4000) return json({ error: 'too long' });
@@ -36,6 +37,7 @@ export class Room extends DurableObject {
       const conn = { write: t => { try { ctl.enqueue(enc.encode(t)); } catch (e) { stop(); } }, end: () => { try { ctl.close(); } catch (e) {} stop(); } };
       leave = this.game.join(conn, { id: u.searchParams.get('id'), tv: tv && u.searchParams.get('tv') });
       if (!leave) return new Response(null, { status: 204 }); // stops EventSource retrying
+      conn.write(`event: boot\ndata: ${this.boot}\n\n`);
       beat = setInterval(() => conn.write(':\n\n'), 10000); req.signal.addEventListener('abort', stop);
       return new Response(body, { headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' } });
     }
@@ -77,7 +79,7 @@ export default {
   async fetch(req, env) {
     const u = new URL(req.url), r = (u.searchParams.get('r') || '').toUpperCase(), k = u.searchParams.get('k') || '';
     if (u.pathname === '/ping') return new Response('ho ho huh', { headers: { 'Access-Control-Allow-Origin': '*' } });
-    if (['/claim', '/do', '/events', '/say'].includes(u.pathname)) {
+    if (['/claim', '/do', '/events', '/boot', '/say'].includes(u.pathname)) {
       if (!/^[A-Z]{5}$/.test(r) || k.length > 64) return u.pathname === '/events' ? new Response(null, { status: 204 }) : json({ error: 'No game with that code. Check the TV.' });
       if (u.pathname === '/claim' && (req.method !== 'POST' || k.length < 16)) return json({ error: 'bad request' }, 400);
       u.searchParams.set('r', r); const room = env.ROOM.get(env.ROOM.idFromName(r));

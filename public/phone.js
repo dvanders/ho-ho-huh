@@ -46,9 +46,12 @@ function draw() {
 const post = o => fetch('/do?' + room, { method: 'POST', body: JSON.stringify({ id, ph: s && s.phase, ri: s ? s.ri : undefined, ...o }) }).then(r => r.json()).catch(() => ({ error: "Can't reach the game. Check your connection and try again." }));
 function connect() {
   if (es) es.close(); if (!id) return draw();
-  es = new EventSource('/events?' + room + 'id=' + id);
-  es.onmessage = e => { s = JSON.parse(e.data); draw(); };
-  es.onerror = () => { if (es.readyState === 2) { id = null; s = null; key = ''; document.body.className = ''; draw(); } }; // server no longer knows us
+  const mine = es = new EventSource('/events?' + room + 'id=' + id);
+  es.onmessage = e => { s = JSON.parse(e.data); draw(); }; keepUp(es, room, connect);
+  es.onerror = async () => { // refused: were we removed, or is it only a hiccup?
+    if (mine.readyState !== 2 || mine !== es) return; const r = await post({ a: 'here' }); if (mine !== es) return;
+    if (r.error === 'gone' || /^No game/.test(r.error)) { id = null; s = null; key = ''; document.body.className = ''; draw(); } else setTimeout(() => { if (mine === es) connect(); }, 2000);
+  };
 }
 // Keep the phone awake while playing. The Wake Lock API needs https, which a home game doesn't have,
 // so the fallback is a tiny silent video that loops (started by the first tap, as browsers require).

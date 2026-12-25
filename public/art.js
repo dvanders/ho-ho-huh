@@ -26,3 +26,13 @@ const MODE = {
   when: ['Now or later?', 'A tricky moment appears. Would you say something right now, after ten minutes, or on a calm day? Then we see how differently we time things.']
 };
 const PICK = ['full', 'hear', 'say', 'flat', 'fix', 'ask', 'when']; // games the host can choose
+
+// On Cloudflare, an open connection can stay on the old copy of a room after an update, while new ones go to the new
+// copy. So each screen asks now and then which copy is current, and connects again if it is on another one.
+function keepUp(es, room, again) {
+  let boot = ''; es.addEventListener('boot', e => { boot = e.data; });
+  const t = setInterval(async () => {
+    if (es.readyState === 2) return clearInterval(t); if (!boot || document.hidden) return;
+    try { const r = await fetch('/boot?' + room), b = r.ok && await r.text(); if (b && b !== boot && es.readyState !== 2) { clearInterval(t); es.close(); again(); } } catch (e) {}
+  }, 15000);
+}
