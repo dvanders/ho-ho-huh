@@ -127,6 +127,12 @@ function view(p) { // what one screen may see; p is undefined for the TV
   }
   return v;
 }
+function kick(q) { // the round goes on without them; if it was their turn, it is skipped
+  players.delete(q.id); for (const r of [...q.conns]) r.end();
+  if (G.phase === 'lobby' || G.phase === 'end') return;
+  G.in.delete(q.pid); if (G.phase !== 'reveal') G.ans.delete(q.pid);
+  if (q.pid === G.actor && ['intro', 'act', 'answer'].includes(G.phase)) nextRound(); else maybeDone();
+}
 const send = (c, o) => c.write(`data: ${JSON.stringify(o)}\n\n`);
 function push() { checkHost(); for (const r of tvs) send(r, view()); for (const p of players.values()) for (const r of p.conns) send(r, view(p)); save(dump()); }
 
@@ -146,7 +152,7 @@ function act(b) {
   if (!p && !boss) return { error: 'gone' };
   if (boss) {
     if (b.a === 'choice' && G.phase === 'lobby' && MODES.includes(b.v)) choice = b.v;
-    if (b.a === 'kick' && G.phase === 'lobby') { const q = byPid(b.pid); if (q && q !== p) { players.delete(q.id); for (const r of q.conns) r.end(); } }
+    if (b.a === 'kick') { const q = byPid(b.pid); if (q && q !== p) kick(q); }
     if (b.a === 'start' && G.phase === 'lobby') start();
     // ph and ri say which screen the button was pressed on, so a double tap can't skip two
     else if (b.a === 'next' && b.ph === G.phase && (b.ri === undefined || b.ri === G.ri)) {

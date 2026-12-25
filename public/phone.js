@@ -16,9 +16,12 @@ function join() { if (cloud && !code) return `<h1>Ho Ho Huh?</h1><p>Scan the cod
 function log() { // something to keep: the family's own phrase and three ideas. No scores.
   return `<div class="card st"><h2>To take away</h2><p>When you can't tell how someone meant it, ask:</p><h2>“${esc(s.phrase || 'Quick check: how did you mean that?')}”</h2>${(s.tips || []).map(t => `<p>${esc(t)}</p>`).join('')}</div>`;
 }
+// The host's menu, on every screen: remove someone, or stop this game and go back to the lobby
+let menu = false, sure = false;
+const players = () => { const o = s.players.filter(p => p.pid !== s.me.pid); return `<div class="card st"><h2>Players</h2>${o.map(p => `<div class="row"><span>${esc(p.name)}${p.on ? '' : ' (away)'}</span><button data-kick="${p.pid}" aria-label="Remove ${esc(p.name)}">Remove</button></div>`).join('') || '<p>Nobody else is here yet.</p>'}${s.phase === 'lobby' ? '' : `<button data-a="over">${sure ? 'Tap again to end this game' : 'Start over'}</button>`}</div>`; };
 function body() {
   const q = s.q, me = s.me;
-  if (s.phase === 'lobby') return me.host ? `<h1>You're the host</h1><p>You pick the game and press Start. During the game, only you get the Next button, so wait until everyone is ready.</p><div class="st">${PICK.map(k => `<button data-mode="${k}" aria-pressed="${s.choice === k}">${MODE[k][0]}</button>`).join('')}</div>${s.players.length > 1 ? `<div class="st"><h2>Players</h2>${s.players.filter(p => p.pid !== me.pid).map(p => `<div class="row"><span>${esc(p.name)}${p.on ? '' : ' (away)'}</span><button class="quiet" data-kick="${p.pid}">Remove</button></div>`).join('')}</div>` : ''}<div class="end"><button class="go" data-a="start" ${s.players.filter(p => p.on).length < 2 ? 'disabled' : ''}>Start</button></div>` : wait("You're in!", who(s.host) + ' is the host and will start the game. Nothing to do yet.');
+  if (s.phase === 'lobby') return me.host ? `<h1>You're the host</h1><p>You pick the game and press Start. During the game, only you get the Next button, so wait until everyone is ready.</p><div class="st">${PICK.map(k => `<button data-mode="${k}" aria-pressed="${s.choice === k}">${MODE[k][0]}</button>`).join('')}</div><div class="end"><button class="go" data-a="start" ${s.players.filter(p => p.on).length < 2 ? 'disabled' : ''}>Start</button></div>` : wait("You're in!", who(s.host) + ' is the host and will start the game. Nothing to do yet.');
   if (s.phase === 'end') return `<h1>That's the game!</h1>${log()}${next('Back to the start')}`;
   if (s.phase === 'intro') return wait(MODE[s.mode][0], MODE[s.mode][1]) + next("Let's go");
   if (s.phase === 'act') return me.pid === s.actor ? `<h1>${esc(me.name)}, it's your turn!</h1><p>Only you can see this. <b>Step 1.</b> Imagine this is really happening to you. Take a few seconds and feel it:</p><div class="card" style="background:var(--gold)"><h2>${s.scene}</h2></div><p>So what you mean is: <b>“${s.secret}”</b></p><p><b>Step 2.</b> ${s.mode === 'say' ? 'Say this sentence out loud, and nothing else. Let the feeling show in your voice and face:' : '<b>An experiment: try to hide how you feel.</b> You are a robot. Say this sentence, and nothing else, in a flat voice with a blank face. Then we see what the others pick up:'}</p><div class="card"><h1>“${q.text}”</h1></div><div class="end"><button class="go" data-a="said">I've said it</button></div>` : wait(`It's ${who(s.actor)}'s turn`, `${who(s.actor)} is imagining a little story and feeling something. Watch and listen. Next, you'll guess what they feel.`) + next('Skip this turn', 1);
@@ -37,7 +40,7 @@ function body() {
 function draw() {
   let h;
   if (!s) h = id ? '<div class="mid"><h1>Finding the sleigh…</h1></div>' : join();
-  else { const k = s.phase + s.ri; if (k !== key) { key = k; c = {}; scrollTo(0, 0); } document.body.className = ['lobby', 'end'].includes(s.phase) ? '' : s.mode; const p = s.players.find(p => p.pid === s.me.pid); h = `<header>${face(s.me.av)}<span>${esc(s.me.name)}${s.me.host ? ' (host)' : ''}</span></header>` + body(); }
+  else { const k = s.phase + s.ri; if (k !== key) { key = k; c = {}; menu = sure = false; scrollTo(0, 0); } document.body.className = ['lobby', 'end'].includes(s.phase) ? '' : s.mode; const p = s.players.find(p => p.pid === s.me.pid); h = `<header>${face(s.me.av)}<span>${esc(s.me.name)}${s.me.host ? ' (host)' : ''}</span>${s.me.host ? `<button class="menu" data-a="menu" aria-expanded="${menu}">Players</button>` : ''}</header>` + (menu && s.me.host ? players() : '') + body(); }
   if (h !== last) { const o = document.getElementById('t'), v = o && o.value; last = h; m.innerHTML = h; const n = document.getElementById('t'); if (n && v) { n.value = v; n.focus(); } } // keep a half-typed answer
 }
 const post = o => fetch('/do?' + room, { method: 'POST', body: JSON.stringify({ id, ph: s && s.phase, ri: s ? s.ri : undefined, ...o }) }).then(r => r.json()).catch(() => ({ error: "Can't reach the game. Check your connection and try again." }));
@@ -64,6 +67,8 @@ m.addEventListener('click', async e => {
   if (d.mode) return post({ a: 'choice', v: d.mode });
   if (d.kick) return post({ a: 'kick', pid: +d.kick });
   if (d.c) { c[d.c] = d.c === 'down' && c.down === +d.v ? undefined : +d.v; if (d.c === 'best' && c.down === c.best) c.down = undefined; return draw(); }
+  if (d.a === 'menu') { menu = !menu; sure = false; return draw(); }
+  if (d.a === 'over') { if (sure) return post({ a: 'lobby' }); sure = true; return draw(); }
   if (d.a === 'join') { const name = document.getElementById('name').value.trim(); store.set('name', name); const r = await post({ a: 'join', id: store.get('id'), name, av }); if (r.id) { id = r.id; store.set('id', id); err = ''; connect(); } else { err = r.error; draw(); } return; }
   if (d.a === 'write') { const text = document.getElementById('t').value.trim(); if (text) post({ a: 'write', text }); return; }
   post({ a: d.a, ...c });

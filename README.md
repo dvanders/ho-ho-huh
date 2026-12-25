@@ -90,6 +90,9 @@ You need at least two players. The first to join is the host and moves the game 
 OK = next (press twice to skip a round in progress), left/right = pick a game, up = repeat the voice, down = sound,
 back twice = leave.
 
+The host's phone has a Players button at the top, on every screen. It removes a player (they can join again) or ends the
+game and goes back to the start.
+
 ## Games
 
 | Game | What happens |
